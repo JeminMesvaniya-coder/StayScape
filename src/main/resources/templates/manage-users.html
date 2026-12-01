@@ -1,0 +1,1318 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users | StayScape Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --forest-light: #24464B;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263B3D;
+        --muted: #7C8985;
+        --white: #FFFFFF;
+        --border: #E8E7DF;
+        --shadow: 0 8px 28px rgba(23, 47, 53, 0.06);
+
+        --sidebar-width: 270px;
+        --sidebar-collapsed-width: 86px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-width);
+        padding: 25px 16px 18px;
+        background: linear-gradient(180deg, #172F35 0%, #10272D 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        overflow-y: auto;
+        transition: width 0.3s ease, transform 0.3s ease;
+        scrollbar-width: thin;
+        scrollbar-color: #456066 transparent;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 5px;
+    }
+
+    .brand {
+        font-family: 'Playfair Display', serif;
+        font-size: 29px;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .sidebar-toggle {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 9px;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .sidebar-toggle:hover {
+        background: rgba(255,255,255,0.17);
+    }
+
+    .brand-subtitle {
+        color: #AFC2B8;
+        font-size: 9px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        margin: 7px 10px 29px;
+        white-space: nowrap;
+    }
+
+    .sidebar-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.1);
+        margin: 0 5px 15px;
+    }
+
+    .nav-label {
+        color: #8FA9A0;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.7px;
+        margin: 16px 12px 10px;
+        white-space: nowrap;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .nav-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        color: #D5E0DB;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.09);
+        color: white;
+    }
+
+    .nav-link.active {
+        background: rgba(198,139,89,0.17);
+        color: #F3C69F;
+    }
+
+    .nav-link.active::before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        background: var(--terracotta);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .nav-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(255,255,255,0.07);
+        font-size: 16px;
+    }
+
+    .nav-link.active .nav-icon {
+        background: rgba(198,139,89,0.2);
+    }
+
+    .nav-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 10px;
+        margin-top: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 11px;
+        background: rgba(255,255,255,0.06);
+    }
+
+    .admin-avatar {
+        width: 37px;
+        height: 37px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--terracotta);
+        color: white;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .admin-info {
+        min-width: 0;
+    }
+
+    .admin-info strong {
+        display: block;
+        color: white;
+        font-size: 11px;
+    }
+
+    .admin-info span {
+        display: block;
+        color: #AFC2B8;
+        font-size: 9px;
+        margin-top: 3px;
+    }
+
+    .logout-form {
+        margin-top: 10px;
+    }
+
+    .logout-button {
+        width: 100%;
+        padding: 11px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        background: rgba(198,139,89,0.13);
+        color: #F0C49D;
+        border: 1px solid rgba(198,139,89,0.25);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .logout-button:hover {
+        background: rgba(198,139,89,0.25);
+    }
+
+    .logout-icon {
+        font-size: 17px;
+    }
+
+    /* COLLAPSED SIDEBAR */
+
+    body.sidebar-collapsed {
+        --sidebar-width: 86px;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    body.sidebar-collapsed .sidebar-header {
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    body.sidebar-collapsed .brand {
+        font-size: 0;
+    }
+
+    body.sidebar-collapsed .brand::before {
+        content: "S";
+        font-family: 'Playfair Display', serif;
+        font-size: 30px;
+        color: var(--terracotta);
+    }
+
+    body.sidebar-collapsed .brand span,
+    body.sidebar-collapsed .brand-subtitle,
+    body.sidebar-collapsed .nav-label,
+    body.sidebar-collapsed .nav-text,
+    body.sidebar-collapsed .admin-info,
+    body.sidebar-collapsed .logout-text {
+        display: none;
+    }
+
+    body.sidebar-collapsed .sidebar-divider {
+        margin-top: 18px;
+    }
+
+    body.sidebar-collapsed .nav-link {
+        justify-content: center;
+        padding: 7px;
+    }
+
+    body.sidebar-collapsed .nav-link.active::before {
+        left: -13px;
+    }
+
+    body.sidebar-collapsed .nav-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    body.sidebar-collapsed .sidebar-profile {
+        justify-content: center;
+        padding: 9px 5px;
+    }
+
+    body.sidebar-collapsed .logout-button {
+        padding: 11px 5px;
+    }
+
+    /* MOBILE NAVIGATION */
+
+    .mobile-menu-button {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 9px;
+        color: var(--forest);
+        font-size: 19px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    /* MAIN CONTENT */
+
+    .main {
+        margin-left: var(--sidebar-width);
+        padding: 35px 42px 50px;
+        max-width: 1800px;
+        min-height: 100vh;
+        transition: margin-left 0.3s ease;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .breadcrumb {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .breadcrumb strong {
+        color: var(--forest);
+    }
+
+    .admin-label {
+        background: var(--sage);
+        color: var(--forest);
+        padding: 9px 14px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        white-space: nowrap;
+    }
+
+    /* WELCOME SECTION */
+
+    .welcome {
+        background: linear-gradient(115deg, #172F35, #24464B);
+        color: white;
+        padding: 32px 35px;
+        border-radius: 17px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        right: 45px;
+        top: -110px;
+        box-shadow: 0 0 0 25px rgba(255,255,255,0.025),
+                    0 0 0 50px rgba(255,255,255,0.025);
+    }
+
+    .eyebrow {
+        color: #D5B18E;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .welcome h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 32px;
+        margin: 0 0 9px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome p {
+        color: #D1DED8;
+        font-size: 13px;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        line-height: 1.7;
+    }
+
+    /* SECTION HEADING */
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin: 28px 0 17px;
+    }
+
+    .section-heading h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        color: var(--forest);
+        margin: 0;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 5px 0 0;
+    }
+
+    .pending-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--terracotta);
+        color: white;
+        text-decoration: none;
+        padding: 11px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+
+    .pending-link:hover {
+        background: #B77849;
+        transform: translateY(-2px);
+    }
+
+    /* ALERT MESSAGES */
+
+    .message {
+        padding: 14px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .success {
+        background: #E1EEE1;
+        color: #28633D;
+        border: 1px solid #C6DEC8;
+    }
+
+    .error {
+        background: #FCE8E5;
+        color: #A13D35;
+        border: 1px solid #F2CECA;
+    }
+
+    /* SEARCH TOOLBAR */
+
+    .toolbar {
+        background: white;
+        border: 1px solid var(--border);
+        padding: 20px;
+        border-radius: 13px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 12px 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--text);
+    }
+
+    .search-input:focus {
+        border-color: var(--terracotta);
+        box-shadow: 0 0 0 3px rgba(198,139,89,0.12);
+    }
+
+    .btn {
+        padding: 12px 19px;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .btn-search {
+        background: var(--forest);
+        color: white;
+    }
+
+    .btn-search:hover {
+        background: var(--forest-light);
+    }
+
+    .btn-clear {
+        background: #EEF0EB;
+        color: var(--forest);
+    }
+
+    .btn-clear:hover {
+        background: #E1E6DF;
+    }
+
+    /* USER TABLE */
+
+    .table-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 19px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .table-header h3 {
+        color: var(--forest);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .table-header span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    thead {
+        background: #F7F7F2;
+    }
+
+    th {
+        color: #71807A;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 15px 17px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 16px 17px;
+        border-top: 1px solid #F0F0EA;
+        font-size: 12px;
+        color: #425452;
+        vertical-align: middle;
+    }
+
+    tbody tr {
+        transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+        background: #FAFAF6;
+    }
+
+    .user-name {
+        color: var(--forest);
+        font-weight: 800;
+    }
+
+    .user-email {
+        color: var(--muted);
+    }
+
+    .role-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .role-badge {
+        background: #E9EFEB;
+        color: #365C4A;
+    }
+
+    .status-active {
+        background: #E1EEE1;
+        color: #28633D;
+    }
+
+    .status-blocked {
+        background: #FCE8E5;
+        color: #A13D35;
+    }
+
+    .status-pending {
+        background: #FFF0D9;
+        color: #98621D;
+    }
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .action-form {
+        margin: 0;
+    }
+
+    .btn-block {
+        background: #FCE8E5;
+        color: #A13D35;
+    }
+
+    .btn-block:hover {
+        background: #F7D8D4;
+    }
+
+    .btn-unblock {
+        background: #E1EEE1;
+        color: #28633D;
+    }
+
+    .btn-unblock:hover {
+        background: #D1E5D3;
+    }
+
+    .btn-edit {
+        background: var(--forest);
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: var(--forest-light);
+    }
+
+    .btn-small {
+        padding: 8px 11px;
+        font-size: 10px;
+    }
+
+    .pending-text {
+        color: #98621D;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* PAGINATION */
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .page-info {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .page-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-btn {
+        background: var(--forest);
+        color: white;
+    }
+
+    .page-btn:hover {
+        background: var(--forest-light);
+    }
+
+    .back-link {
+        display: inline-flex;
+        margin-top: 22px;
+        color: var(--forest);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .back-link:hover {
+        color: var(--terracotta);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+        .main {
+            padding: 30px 25px 45px;
+        }
+    }
+
+    @media (max-width: 850px) {
+        .sidebar {
+            width: 270px;
+            transform: translateX(-100%);
+        }
+
+        body.mobile-sidebar-open .sidebar {
+            transform: translateX(0);
+        }
+
+        body.sidebar-collapsed {
+            --sidebar-width: 270px;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            padding: 25px 16px 18px;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: space-between;
+            flex-direction: row;
+        }
+
+        body.sidebar-collapsed .brand {
+            font-size: 29px;
+        }
+
+        body.sidebar-collapsed .brand::before {
+            content: none;
+        }
+
+        body.sidebar-collapsed .brand span,
+        body.sidebar-collapsed .brand-subtitle,
+        body.sidebar-collapsed .nav-label,
+        body.sidebar-collapsed .nav-text,
+        body.sidebar-collapsed .admin-info,
+        body.sidebar-collapsed .logout-text {
+            display: initial;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: flex-start;
+            padding: 8px 11px;
+        }
+
+        body.sidebar-collapsed .nav-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        body.sidebar-collapsed .sidebar-profile {
+            justify-content: flex-start;
+            padding: 12px 10px;
+        }
+
+        body.sidebar-collapsed .logout-button {
+            padding: 11px 12px;
+        }
+
+        .main {
+            margin-left: 0 !important;
+            padding: 27px 23px 40px;
+        }
+
+        .mobile-menu-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8,25,28,0.48);
+            z-index: 999;
+        }
+
+        body.mobile-sidebar-open .sidebar-overlay {
+            display: block;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .main {
+            padding: 19px 14px 30px;
+        }
+
+        .topbar {
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+
+        .topbar-left {
+            align-items: flex-start;
+        }
+
+        .breadcrumb {
+            line-height: 1.7;
+            padding-top: 4px;
+        }
+
+        .admin-label {
+            padding: 8px 10px;
+            font-size: 9px;
+        }
+
+        .welcome {
+            padding: 25px 21px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+        }
+
+        .welcome p {
+            font-size: 12px;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .pending-link {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .toolbar {
+            padding: 14px;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .search-form .btn {
+            width: 100%;
+        }
+
+        .table-header {
+            padding: 15px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .pagination {
+            padding: 15px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .admin-label {
+            display: none;
+        }
+
+        .welcome h1 {
+            font-size: 23px;
+        }
+
+        .page-actions {
+            width: 100%;
+        }
+
+        .page-actions .btn {
+            flex: 1;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <!-- ADMIN SIDEBAR -->
+  <aside class="sidebar" id="adminSidebar">
+
+    <div class="sidebar-header">
+      <a th:href="@{/admin/dashboard}" class="brand">
+        Stay<span>Scape</span>
+      </a>
+
+      <button type="button"
+              class="sidebar-toggle"
+              id="sidebarToggle"
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar">
+        ‹
+      </button>
+    </div>
+
+    <div class="brand-subtitle">ADMIN COMMAND CENTER</div>
+
+    <div class="sidebar-divider"></div>
+
+    <nav>
+
+      <div class="nav-label">MAIN MENU</div>
+
+      <div class="nav-links">
+
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+          <span class="nav-icon">⌂</span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+
+      </div>
+
+      <div class="nav-label">MANAGEMENT</div>
+
+      <div class="nav-links">
+
+        <a th:href="@{/admin/users}" class="nav-link active">
+          <span class="nav-icon">♙</span>
+          <span class="nav-text">Manage Users</span>
+        </a>
+
+        <a th:href="@{/admin/hotels}" class="nav-link">
+          <span class="nav-icon">⌂</span>
+          <span class="nav-text">Manage Hotels</span>
+        </a>
+
+        <a th:href="@{/admin/reports}" class="nav-link">
+          <span class="nav-icon">▥</span>
+          <span class="nav-text">Booking Reports</span>
+        </a>
+
+        <a th:href="@{/admin/bookings}" class="nav-link">
+          <span class="nav-icon">▤</span>
+          <span class="nav-text">Manage All Bookings</span>
+        </a>
+
+      </div>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="nav-label">ACCOUNT</div>
+
+      <div class="sidebar-profile">
+        <div class="admin-avatar">SA</div>
+
+        <div class="admin-info">
+          <strong>Super Admin</strong>
+          <span>System Administrator</span>
+        </div>
+      </div>
+
+      <form th:action="@{/logout}" method="post" class="logout-form">
+        <button type="submit" class="logout-button">
+          <span class="logout-icon">↪</span>
+          <span class="logout-text">Logout</span>
+        </button>
+      </form>
+
+    </div>
+
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <div class="topbar">
+
+      <div class="topbar-left">
+
+        <button type="button"
+                class="mobile-menu-button"
+                id="mobileMenuButton"
+                aria-label="Open navigation">
+          ☰
+        </button>
+
+        <div class="breadcrumb">
+          StayScape / Management / <strong>Manage Users</strong>
+        </div>
+
+      </div>
+
+      <div class="admin-label">SUPER ADMIN</div>
+
+    </div>
+
+    <section class="welcome">
+      <div class="eyebrow">USER MANAGEMENT</div>
+      <h1>Manage Your Community.</h1>
+      <p>Monitor registered members, manage account access and keep your platform organized.</p>
+    </section>
+
+    <div th:if="${success}" class="message success" th:text="${success}"></div>
+    <div th:if="${error}" class="message error" th:text="${error}"></div>
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Registered Users</h2>
+        <p>View and manage all accounts across StayScape</p>
+      </div>
+
+      <a th:href="@{/admin/hotel-owners/pending}" class="pending-link">
+        ◷ Pending Hotel Owners
+      </a>
+
+    </div>
+
+    <section class="toolbar">
+
+      <form th:action="@{/admin/users}" method="get" class="search-form">
+
+        <input type="text"
+               name="search"
+               th:value="${search}"
+               placeholder="Search by name or email..."
+               class="search-input">
+
+        <button type="submit" class="btn btn-search">
+          ⌕ Search Users
+        </button>
+
+        <a th:href="@{/admin/users}" class="btn btn-clear">
+          Clear Filters
+        </a>
+
+      </form>
+
+    </section>
+
+    <section class="table-card">
+
+      <div class="table-header">
+        <h3>User Directory</h3>
+        <span>Account access and registration details</span>
+      </div>
+
+      <div class="table-scroll">
+
+        <table>
+
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Email Address</th>
+            <th>Role</th>
+            <th>Account Status</th>
+            <th>Actions</th>
+            <th>Created At</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="user : ${users}">
+
+            <td th:text="${user.id}"></td>
+
+            <td>
+              <div class="user-name" th:text="${user.name}"></div>
+            </td>
+
+            <td>
+              <span class="user-email" th:text="${user.email}"></span>
+            </td>
+
+            <td>
+              <span class="role-badge" th:text="${user.role}"></span>
+            </td>
+
+            <td>
+                            <span class="status-badge"
+                                  th:classappend="${user.status.name() == 'ACTIVE'} ? ' status-active' : (${user.status.name() == 'BLOCKED'} ? ' status-blocked' : ' status-pending')"
+                                  th:text="${user.status}">
+                            </span>
+            </td>
+
+            <td>
+
+              <div class="action-group">
+
+                <form th:if="${user.status.name() == 'ACTIVE'}"
+                      th:action="@{/admin/users/{id}/block(id=${user.id})}"
+                      method="post"
+                      class="action-form">
+
+                  <button type="submit" class="btn btn-small btn-block">
+                    Block
+                  </button>
+
+                </form>
+
+                <form th:if="${user.status.name() == 'BLOCKED'}"
+                      th:action="@{/admin/users/{id}/unblock(id=${user.id})}"
+                      method="post"
+                      class="action-form">
+
+                  <button type="submit" class="btn btn-small btn-unblock">
+                    Unblock
+                  </button>
+
+                </form>
+
+                <a th:href="@{/admin/users/{id}/edit(id=${user.id})}"
+                   class="btn btn-small btn-edit">
+                  Edit
+                </a>
+
+                <span th:if="${user.status.name() == 'PENDING'}"
+                      class="pending-text">
+                                    Pending Approval
+                                </span>
+
+              </div>
+
+            </td>
+
+            <td th:text="${user.createdAt}"></td>
+
+          </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="pagination">
+
+        <div class="page-info"
+             th:if="${totalPages > 0}"
+             th:text="'Page ' + (${currentPage + 1}) + ' of ' + ${totalPages}">
+        </div>
+
+        <div class="page-actions">
+
+          <a th:if="${currentPage > 0}"
+             th:href="@{/admin/users(page=${currentPage - 1}, search=${search})}"
+             class="btn btn-small page-btn">
+            ← Previous
+          </a>
+
+          <a th:if="${currentPage + 1 < totalPages}"
+             th:href="@{/admin/users(page=${currentPage + 1}, search=${search})}"
+             class="btn btn-small page-btn">
+            Next →
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <a th:href="@{/admin/dashboard}" class="back-link">
+      ← Back to Admin Dashboard
+    </a>
+
+  </main>
+
+</div>
+
+<script>
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const mobileMenuButton = document.getElementById('mobileMenuButton');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+
+  function closeMobileSidebar() {
+      document.body.classList.remove('mobile-sidebar-open');
+  }
+
+  sidebarToggle.addEventListener('click', function () {
+
+      if (window.innerWidth > 850) {
+
+          document.body.classList.toggle('sidebar-collapsed');
+
+          const collapsed = document.body.classList.contains('sidebar-collapsed');
+
+          sidebarToggle.textContent = collapsed ? '›' : '‹';
+
+          sidebarToggle.setAttribute(
+              'aria-label',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+          sidebarToggle.setAttribute(
+              'title',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+      } else {
+          closeMobileSidebar();
+      }
+
+  });
+
+  mobileMenuButton.addEventListener('click', function () {
+      document.body.classList.toggle('mobile-sidebar-open');
+  });
+
+  sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+  sidebarLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+          closeMobileSidebar();
+      });
+  });
+
+  document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+          closeMobileSidebar();
+      }
+  });
+
+  window.addEventListener('resize', function () {
+
+      if (window.innerWidth > 850) {
+          closeMobileSidebar();
+      }
+
+  });
+</script>
+
+</body>
+</html>

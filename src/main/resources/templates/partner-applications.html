@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partner Applications | StayScape Admin</title>
+
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f1e8;
+        color: #172f35;
+        min-height: 100vh;
+    }
+
+    .navbar {
+        background: #172f35;
+        color: white;
+        padding: 20px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .brand {
+        font-size: 23px;
+        font-weight: bold;
+    }
+
+    .brand span {
+        color: #c68b59;
+    }
+
+    .navbar a {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .container {
+        width: 92%;
+        max-width: 1250px;
+        margin: 35px auto;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading small {
+        color: #c68b59;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .page-heading h1 {
+        font-size: 30px;
+        margin: 10px 0;
+    }
+
+    .page-heading p {
+        color: #718080;
+        font-size: 14px;
+    }
+
+    .applications-card {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 5px 25px rgba(23, 47, 53, 0.06);
+    }
+
+    .card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .card-heading h2 {
+        font-size: 19px;
+    }
+
+    .count {
+        background: #f8eee3;
+        color: #a96735;
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    th {
+        text-align: left;
+        padding: 15px 12px;
+        background: #f5f7f5;
+        color: #718080;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    td {
+        padding: 17px 12px;
+        border-bottom: 1px solid #edf0ed;
+        font-size: 14px;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    .hotel-name {
+        font-weight: bold;
+        color: #172f35;
+    }
+
+    .city {
+        color: #718080;
+    }
+
+    .status {
+        display: inline-block;
+        background: #fff1d8;
+        color: #a66a19;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .view-btn {
+        display: inline-block;
+        background: #172f35;
+        color: white;
+        padding: 9px 15px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .view-btn:hover {
+        background: #c68b59;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 15px;
+        color: #718080;
+    }
+
+    .empty-state h3 {
+        color: #172f35;
+        margin-bottom: 9px;
+    }
+
+    @media (max-width: 600px) {
+        .navbar {
+            padding: 17px 5%;
+        }
+
+        .container {
+            margin: 25px auto;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+
+        .applications-card {
+            padding: 17px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <div class="brand">Stay<span>Scape.</span> Admin</div>
+  <a th:href="@{/admin/dashboard}">← Back to Dashboard</a>
+</nav>
+
+<main class="container">
+
+  <div class="page-heading">
+    <small>PARTNER MANAGEMENT</small>
+    <h1>Partner Applications</h1>
+    <p>Review customers who want to become StayScape hotel partners.</p>
+  </div>
+
+  <section class="applications-card">
+
+    <div class="card-heading">
+      <h2>Pending Applications</h2>
+
+      <span class="count"
+            th:text="${applications.size()} + ' Pending'">
+                0 Pending
+            </span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(applications)}"
+         class="empty-state">
+
+      <h3>No Pending Applications</h3>
+      <p>New partner applications will appear here.</p>
+
+    </div>
+
+    <div class="table-wrapper"
+         th:unless="${#lists.isEmpty(applications)}">
+
+      <table>
+        <thead>
+        <tr>
+          <th>Application ID</th>
+          <th>Hotel Name</th>
+          <th>City</th>
+          <th>Contact Number</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="partnerApp : ${applications}">
+
+          <td th:text="${partnerApp.id}">1</td>
+
+          <td class="hotel-name"
+              th:text="${partnerApp.hotelName}">
+            Golden Hotel
+          </td>
+
+          <td class="city"
+              th:text="${partnerApp.city}">
+            Ahmedabad
+          </td>
+
+          <td th:text="${partnerApp.contactNumber}">
+            9876543210
+          </td>
+
+          <td>
+            <span class="status">PENDING REVIEW</span>
+          </td>
+
+          <td>
+            <a class="view-btn"
+               th:href="@{/admin/partner-applications/{id}(id=${partnerApp.id})}">
+              View Details
+            </a>
+          </td>
+
+        </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

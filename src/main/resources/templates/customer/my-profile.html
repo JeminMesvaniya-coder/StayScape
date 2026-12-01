@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | StayScape</title>
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #34464A;
+            --muted: #788581;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--forest);
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            color: var(--white);
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+            letter-spacing: -0.7px;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #E8EDE9;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--terracotta);
+        }
+
+        .page-wrapper {
+            max-width: 1050px;
+            margin: 55px auto;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: #A96F43;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .page-heading h1 {
+            color: var(--forest);
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .profile-sidebar {
+            background: var(--forest);
+            color: var(--white);
+            border-radius: 20px;
+            padding: 20px 22px 35px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 440px;
+            overflow: hidden;
+        }
+
+        /* Cover Photo */
+
+        .cover-container {
+            width: 100%;
+            height: 155px;
+            position: relative;
+            border-radius: 13px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #365B56, #C68B59);
+            margin-bottom: 0;
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cover-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .cover-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* Profile Photo */
+
+        .avatar {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: var(--sage);
+            color: var(--forest);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 42px;
+            font-weight: bold;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 5px solid var(--forest);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-sidebar p {
+            color: #D1DCD6;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .member-label {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 9px 17px;
+            background: rgba(220,229,217,0.14);
+            color: #E7EFE5;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* Image Buttons */
+
+        .image-form {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .image-input {
+            display: none;
+        }
+
+        .image-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .image-btn:hover {
+            background: var(--terracotta);
+            border-color: var(--terracotta);
+        }
+
+        .remove-image-btn {
+            background: rgba(190,75,75,0.15);
+            color: #FFDADA;
+            border-color: rgba(255,180,180,0.25);
+        }
+
+        .remove-image-btn:hover {
+            background: #A94444;
+            color: white;
+        }
+
+        .profile-photo-actions {
+            margin-bottom: 18px;
+        }
+
+        /* Profile Details */
+
+        .profile-card {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(23,47,53,0.06);
+        }
+
+        .profile-card h2 {
+            color: var(--forest);
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .profile-item {
+            padding: 17px 18px;
+            margin-bottom: 13px;
+            background: #F7F7F2;
+            border: 1px solid #E9EAE2;
+            border-radius: 12px;
+            transition: 0.25s;
+        }
+
+        .profile-item:hover {
+            border-color: #C6D5C6;
+            transform: translateY(-2px);
+        }
+
+        .profile-item strong {
+            display: block;
+            color: #A16D45;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .profile-item span {
+            color: var(--forest);
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .success-message,
+        .error-message {
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .success-message {
+            background: #E6F2E7;
+            color: #28633B;
+        }
+
+        .error-message {
+            background: #FCE8E6;
+            color: #A83232;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 17px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.25s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--forest);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #29474C;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .btn-secondary:hover {
+            background: #C8D8C6;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--forest);
+            border-color: #D6DDD5;
+        }
+
+        .btn-outline:hover {
+            background: var(--ivory);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 28px 15px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        .footer strong {
+            color: var(--forest);
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 17px 5%;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .page-wrapper {
+                margin: 35px auto;
+                padding: 0 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 29px;
+            }
+
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-sidebar {
+                min-height: 400px;
+                padding: 20px 18px 28px;
+            }
+
+            .cover-container {
+                height: 145px;
+            }
+
+            .avatar {
+                width: 95px;
+                height: 95px;
+                font-size: 34px;
+            }
+
+            .profile-card {
+                padding: 23px 18px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a th:href="@{/customer/dashboard}" class="brand">
+        Stay<span>Scape</span>
+    </a>
+
+    <div class="nav-links">
+        <a th:href="@{/customer/hotels}">Explore Hotels</a>
+        <a th:href="@{/customer/dashboard}">Dashboard</a>
+        <a th:href="@{/customer/bookings}">My Bookings</a>
+    </div>
+</nav>
+
+<main class="page-wrapper">
+
+    <div class="page-heading">
+        <div class="eyebrow">YOUR PERSONAL SPACE</div>
+        <h1>My Profile</h1>
+        <p>Manage your personal information and keep your account details up to date.</p>
+    </div>
+
+    <div th:if="${success}"
+         th:text="${success}"
+         class="success-message">
+    </div>
+
+    <div th:if="${error}"
+         th:text="${error}"
+         class="error-message">
+    </div>
+
+    <div class="profile-layout">
+
+        <section class="profile-sidebar">
+
+            <!-- Cover Photo -->
+            <div class="cover-container">
+
+                <img th:if="${user.coverImage != null and !user.coverImage.isEmpty()}"
+                     th:src="@{/customer/profile/image/cover}"
+                     alt="Cover Photo"
+                     class="cover-image">
+
+                <div th:unless="${user.coverImage != null and !user.coverImage.isEmpty()}"
+                     class="cover-placeholder">
+                    STAYSCAPE
+                </div>
+
+            </div>
+
+            <div class="cover-actions">
+
+                <form th:action="@{/customer/profile/upload-cover}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="image-form"
+                      onsubmit="return validateImage(this)">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <input type="file"
+                           name="photo"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           class="image-input"
+                           required
+                           onchange="this.form.requestSubmit()">
+
+                    <button type="button"
+                            class="image-btn"
+                            onclick="this.parentElement.querySelector('input[type=file]').click()">
+                        Change Cover
+                    </button>
+
+                </form>
+
+                <form th:if="${user.coverImage != null and !user.coverImage.isEmpty()}"
+                      th:action="@{/customer/profile/remove-cover}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <button type="submit"
+                            class="image-btn remove-image-btn"
+                            onclick="return confirm('Are you sure you want to remove your cover photo?')">
+                        Remove Cover
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Profile Photo -->
+            <div class="avatar">
+
+                <img th:if="${user.profileImage != null and !user.profileImage.isEmpty()}"
+                     th:src="@{/customer/profile/image/profile}"
+                     alt="Profile Photo"
+                     class="profile-image">
+
+                <span th:unless="${user.profileImage != null and !user.profileImage.isEmpty()}"
+                      th:text="${#strings.isEmpty(user.name) ? 'S' : #strings.substring(user.name, 0, 1)}">
+                    S
+                </span>
+
+            </div>
+
+            <div class="profile-photo-actions">
+
+                <form th:action="@{/customer/profile/upload-photo}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="image-form"
+                      onsubmit="return validateImage(this)">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <input type="file"
+                           name="photo"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           class="image-input"
+                           required
+                           onchange="this.form.requestSubmit()">
+
+                    <button type="button"
+                            class="image-btn"
+                            onclick="this.parentElement.querySelector('input[type=file]').click()">
+                        Change Photo
+                    </button>
+                </form>
+
+                <form th:if="${user.profileImage != null and !user.profileImage.isEmpty()}"
+                      th:action="@{/customer/profile/remove-photo}"
+                      method="post"
+                      class="image-form"
+                      style="margin-top: 8px;">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <button type="submit"
+                            class="image-btn remove-image-btn"
+                            onclick="return confirm('Are you sure you want to remove your profile photo?')">
+                        Remove Photo
+                    </button>
+                </form>
+
+            </div>
+
+            <h2 th:text="${user.name}">Customer Name</h2>
+
+            <p th:text="${user.email}">customer@example.com</p>
+
+            <div class="member-label">
+                STAYSCAPE MEMBER
+            </div>
+
+        </section>
+
+        <section class="profile-card">
+
+            <h2>Personal Information</h2>
+
+            <p class="card-subtitle">
+                Your registered account information
+            </p>
+
+            <div class="profile-item">
+                <strong>Full Name</strong>
+                <span th:text="${user.name}"></span>
+            </div>
+
+            <div class="profile-item">
+                <strong>Email Address</strong>
+                <span th:text="${user.email}"></span>
+            </div>
+
+            <div class="profile-item">
+                <strong>Mobile Number</strong>
+                <span th:text="${user.mobile != null and !user.mobile.isEmpty() ? user.mobile : 'Not provided'}"></span>
+            </div>
+
+            <div class="profile-item">
+                <strong>Account Role</strong>
+                <span th:text="${user.role}"></span>
+            </div>
+
+            <div class="actions">
+
+                <a th:href="@{/customer/profile/edit}"
+                   class="btn btn-primary">
+                    Edit Profile
+                </a>
+
+                <a th:href="@{/customer/change-password}"
+                   class="btn btn-secondary">
+                    Change Password
+                </a>
+
+                <a th:href="@{/customer/dashboard}"
+                   class="btn btn-outline">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <strong>StayScape</strong> — Find your place. Make your memories.
+</footer>
+
+<script>
+    function validateImage(form) {
+        const fileInput = form.querySelector('input[type="file"]');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert("Please select an image.");
+            return false;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Only JPG, PNG and WEBP images are allowed.");
+            fileInput.value = "";
+            return false;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must not exceed 5MB.");
+            fileInput.value = "";
+            return false;
+        }
+
+        return true;
+    }
+</script>
+
+</body>
+</html>

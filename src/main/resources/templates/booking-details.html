@@ -1,0 +1,844 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Details | StayScape</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --forest-light: #24464B;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263C3D;
+        --muted: #7A8985;
+        --border: #E5E8DF;
+        --white: #FFFFFF;
+        --shadow: 0 12px 35px rgba(23, 47, 53, 0.07);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--ivory);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 35px 20px 60px;
+    }
+
+    .page-wrapper {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    /* Top Navigation */
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 38px;
+        gap: 15px;
+    }
+
+    .brand {
+        text-decoration: none;
+        color: var(--forest);
+        font-family: 'Playfair Display', serif;
+        font-size: 29px;
+        font-weight: 700;
+        letter-spacing: -1px;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 19px;
+        border: 1px solid #D8DED5;
+        border-radius: 9px;
+        color: var(--forest);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        background: var(--white);
+        transition: 0.25s;
+    }
+
+    .back-link:hover {
+        background: var(--forest);
+        color: var(--white);
+        border-color: var(--forest);
+        transform: translateY(-2px);
+    }
+
+    /* Page Header */
+
+    .hero {
+        background: linear-gradient(120deg, #172F35, #294B4D);
+        border-radius: 18px;
+        padding: 38px 42px;
+        color: white;
+        margin-bottom: 27px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 50%;
+        right: -65px;
+        top: -115px;
+        box-shadow: 0 0 0 35px rgba(255,255,255,0.025),
+                    0 0 0 70px rgba(255,255,255,0.02);
+    }
+
+    .eyebrow {
+        color: #D5B18C;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        margin-bottom: 13px;
+    }
+
+    .hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 36px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero p {
+        color: #D0DCD7;
+        font-size: 14px;
+        line-height: 1.7;
+        max-width: 550px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 10px 15px;
+        border-radius: 8px;
+        color: #F5F1E8;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .reference span {
+        color: #D5B18C;
+    }
+
+    /* General Cards */
+
+    .section-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 27px;
+        margin-bottom: 23px;
+        box-shadow: var(--shadow);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding-bottom: 19px;
+        margin-bottom: 21px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 11px;
+        background: var(--sage);
+        color: var(--forest);
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .section-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 21px;
+        color: var(--forest);
+        font-weight: 600;
+    }
+
+    .section-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    /* Detail Grid */
+
+    .details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .detail-item {
+        background: #FAFAF7;
+        border: 1px solid #ECEEE7;
+        border-radius: 10px;
+        padding: 17px 19px;
+        transition: 0.25s;
+        min-width: 0;
+    }
+
+    .detail-item:hover {
+        border-color: #C7D5C9;
+        background: #F5F8F2;
+        transform: translateY(-2px);
+    }
+
+    .detail-item strong {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 9px;
+    }
+
+    .detail-item span {
+        display: block;
+        color: var(--forest);
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .price-item {
+        background: #F7F1E8;
+        border-color: #EAD9C5;
+    }
+
+    .price-item strong {
+        color: #A7794E;
+    }
+
+    .price-item span {
+        color: #A56839;
+        font-size: 21px;
+    }
+
+    /* Status */
+
+    .status-section {
+        background: #F8F9F5;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 21px 23px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .status-info strong {
+        display: block;
+        font-size: 14px;
+        color: var(--forest);
+        margin-bottom: 5px;
+    }
+
+    .status-info p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+
+    .status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-pending {
+        background: #FFF2D7;
+        color: #9A6B18;
+    }
+
+    .status-confirmed {
+        background: #E0EFE3;
+        color: #376C47;
+    }
+
+    .status-cancelled {
+        background: #FBE5E2;
+        color: #A34B43;
+    }
+
+    /* History Table */
+
+    .table-container {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    th {
+        background: var(--forest);
+        color: #F5F1E8;
+        padding: 15px 16px;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 15px 16px;
+        color: var(--text);
+        font-size: 12px;
+        border-bottom: 1px solid #ECEEE7;
+        overflow-wrap: anywhere;
+    }
+
+    tbody tr {
+        transition: 0.2s;
+    }
+
+    tbody tr:hover {
+        background: #F6F8F3;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .empty-history {
+        text-align: center;
+        color: var(--muted);
+        padding: 27px !important;
+        font-size: 13px;
+    }
+
+    /* Bottom Actions */
+
+    .bottom-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    .print-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 22px;
+        background: var(--terracotta);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .print-btn:hover {
+        background: #AD7447;
+        transform: translateY(-2px);
+    }
+
+    .bottom-actions .back-link {
+        background: var(--forest);
+        color: white;
+        border-color: var(--forest);
+    }
+
+    .bottom-actions .back-link:hover {
+        background: var(--forest-light);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 650px) {
+        body {
+            padding: 18px 13px 35px;
+        }
+
+        .top-bar {
+            margin-bottom: 23px;
+        }
+
+        .brand {
+            font-size: 25px;
+        }
+
+        .top-bar .back-link {
+            padding: 9px 12px;
+            font-size: 11px;
+        }
+
+        .hero {
+            padding: 28px 23px;
+            border-radius: 13px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+        }
+
+        .hero p {
+            font-size: 12px;
+        }
+
+        .section-card {
+            padding: 20px 16px;
+            border-radius: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 19px;
+        }
+
+        .details {
+            grid-template-columns: 1fr;
+            gap: 11px;
+        }
+
+        .detail-item {
+            padding: 15px;
+        }
+
+        .status-section {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .bottom-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .bottom-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    /* Print */
+
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    @media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            background: white;
+            padding: 0;
+            font-size: 11px;
+        }
+
+        .page-wrapper {
+            max-width: 100%;
+        }
+
+        .top-bar {
+            margin-bottom: 15px;
+        }
+
+        .top-bar .back-link,
+        .print-btn,
+        .bottom-actions .back-link {
+            display: none !important;
+        }
+
+        .hero {
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: none;
+        }
+
+        .hero h1 {
+            font-size: 25px;
+        }
+
+        .section-card {
+            padding: 15px;
+            margin-bottom: 13px;
+            box-shadow: none;
+            break-inside: avoid;
+        }
+
+        .section-header {
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 17px;
+        }
+
+        .details {
+            gap: 8px;
+        }
+
+        .detail-item {
+            padding: 10px;
+            break-inside: avoid;
+        }
+
+        .detail-item strong {
+            font-size: 9px;
+        }
+
+        .detail-item span {
+            font-size: 11px;
+        }
+
+        .table-container {
+            overflow: visible;
+        }
+
+        table {
+            min-width: 0;
+            table-layout: fixed;
+        }
+
+        th, td {
+            padding: 8px 5px;
+            font-size: 8px;
+        }
+
+        .bottom-actions {
+            margin-top: 10px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+  <!-- Top Navigation -->
+
+  <div class="top-bar">
+
+    <a th:href="@{/customer/hotels}" class="brand">
+      Stay<span>Scape</span>
+    </a>
+
+    <a class="back-link" th:href="@{/customer/bookings}">
+      ← My Bookings
+    </a>
+
+  </div>
+
+  <!-- Page Header -->
+
+  <div class="hero">
+
+    <div class="eyebrow">YOUR STAYSCAPE JOURNEY</div>
+
+    <h1>Booking Details.</h1>
+
+    <p>
+      Everything about your reservation, all in one place.
+      Review your booking information and stay history.
+    </p>
+
+    <div class="hero-bottom">
+
+      <div class="reference">
+        BOOKING REFERENCE:
+        <span th:text="${booking.id}"></span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Booking Information -->
+
+  <div class="section-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">⌂</div>
+
+      <div>
+        <h2>Booking Information</h2>
+        <p>Important details about your hotel reservation</p>
+      </div>
+
+    </div>
+
+    <div class="details">
+
+      <div class="detail-item">
+        <strong>Booking ID</strong>
+        <span th:text="${booking.id}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Hotel Name</strong>
+        <span th:text="${booking.hotel.name}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>City</strong>
+        <span th:text="${booking.hotel.city}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Check-In Date</strong>
+        <span th:text="${booking.checkInDate}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Check-Out Date</strong>
+        <span th:text="${booking.checkOutDate}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Booking Created Date</strong>
+        <span th:text="${#temporals.format(booking.createdAt, 'dd-MM-yyyy')}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Booking Duration</strong>
+        <span th:with="nights=${T(java.time.temporal.ChronoUnit).DAYS.between(booking.checkInDate, booking.checkOutDate)}"
+              th:text="${nights + (nights == 1 ? ' Night' : ' Nights')}">
+                </span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Number of Guests</strong>
+        <span th:text="${booking.numberOfGuests}"></span>
+      </div>
+
+      <div class="detail-item price-item">
+        <strong>Total Price</strong>
+        <span th:text="${'₹ ' + booking.totalPrice}"></span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Customer Information -->
+
+  <div class="section-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">♙</div>
+
+      <div>
+        <h2>Customer Information</h2>
+        <p>Personal information associated with this reservation</p>
+      </div>
+
+    </div>
+
+    <div class="details">
+
+      <div class="detail-item">
+        <strong>Customer Name</strong>
+        <span th:text="${booking.customer.name}"></span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Customer Email</strong>
+        <span th:text="${booking.customer.email}"></span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Booking Status -->
+
+  <div class="section-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">✓</div>
+
+      <div>
+        <h2>Booking Status</h2>
+        <p>Current reservation confirmation status</p>
+      </div>
+
+    </div>
+
+    <div class="status-section">
+
+      <div class="status-info">
+        <strong>Current Booking Status</strong>
+        <p>Your reservation's latest status is shown here.</p>
+      </div>
+
+      <span class="status"
+            th:classappend="${booking.status.name() == 'PENDING'} ? ' status-pending' :
+                  (${booking.status.name() == 'CONFIRMED'} ? ' status-confirmed' : ' status-cancelled')"
+            th:text="${booking.status}">
+            </span>
+
+    </div>
+
+  </div>
+
+  <!-- Booking Status History -->
+
+  <div class="section-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">↻</div>
+
+      <div>
+        <h2>Booking Status History</h2>
+        <p>Track every update made to your reservation</p>
+      </div>
+
+    </div>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Old Status</th>
+          <th>New Status</th>
+          <th>Changed At</th>
+          <th>Changed By</th>
+          <th>Reason</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="history : ${bookingHistory}">
+
+          <td th:text="${history.oldStatus != null ? history.oldStatus : 'N/A'}"></td>
+
+          <td th:text="${history.newStatus}"></td>
+
+          <td th:text="${#temporals.format(history.changedAt, 'dd-MM-yyyy HH:mm')}"></td>
+
+          <td th:text="${history.changedBy}"></td>
+
+          <td th:text="${history.reason != null ? history.reason : 'N/A'}"></td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(bookingHistory)}">
+          <td colspan="5" class="empty-history">
+            No booking history available.
+          </td>
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Bottom Actions -->
+
+  <div class="bottom-actions">
+
+    <button type="button"
+            class="print-btn"
+            onclick="window.print()">
+      ⎙ Print Booking
+    </button>
+
+    <a class="back-link" th:href="@{/customer/bookings}">
+      ← Back to My Bookings
+    </a>
+
+  </div>
+
+</div>
+
+</body>
+</html>

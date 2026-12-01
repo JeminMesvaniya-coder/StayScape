@@ -1,0 +1,1150 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Reports | StayScape Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --forest-light: #24464B;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #263B3D;
+            --muted: #7C8985;
+            --white: #FFFFFF;
+            --border: #E8E7DF;
+            --shadow: 0 8px 28px rgba(23, 47, 53, 0.06);
+
+            --sidebar-width: 270px;
+            --sidebar-collapsed-width: 86px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--ivory);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #172F35 0%, #10272D 100%);
+            color: white;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 25px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: width 0.3s ease, transform 0.3s ease;
+            scrollbar-width: thin;
+            scrollbar-color: #476167 transparent;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .sidebar-toggle {
+            width: 31px;
+            height: 31px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(255,255,255,0.17);
+        }
+
+        .brand-subtitle {
+            color: #AFC2B8;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 7px 10px 28px;
+            white-space: nowrap;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.10);
+            margin: 0 5px 12px;
+        }
+
+        .nav-label {
+            color: #8FA9A0;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            margin: 20px 10px 11px;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #D5E0DB;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: 0.2s;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(198,139,89,0.17);
+            color: #F0C49D;
+        }
+
+        .nav-link.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: var(--terracotta);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.07);
+            font-size: 16px;
+        }
+
+        .nav-link.active .nav-icon {
+            background: rgba(198,139,89,0.19);
+        }
+
+        .nav-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px 10px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 11px;
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--terracotta);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .admin-info {
+            min-width: 0;
+        }
+
+        .admin-info strong {
+            display: block;
+            color: white;
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .admin-info span {
+            color: #AFC2B8;
+            font-size: 9px;
+        }
+
+        .logout-form {
+            margin-top: 10px;
+        }
+
+        .logout-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px;
+            background: rgba(198,139,89,0.13);
+            color: #F0C49D;
+            border: 1px solid rgba(198,139,89,0.27);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: rgba(198,139,89,0.25);
+        }
+
+        .logout-icon {
+            font-size: 16px;
+        }
+
+        /* Collapsed Sidebar */
+
+        body.sidebar-collapsed {
+            --sidebar-width: 86px;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        body.sidebar-collapsed .brand {
+            font-size: 0;
+        }
+
+        body.sidebar-collapsed .brand::before {
+            content: "S";
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: var(--terracotta);
+        }
+
+        body.sidebar-collapsed .brand span,
+        body.sidebar-collapsed .brand-subtitle,
+        body.sidebar-collapsed .nav-label,
+        body.sidebar-collapsed .nav-text,
+        body.sidebar-collapsed .admin-info,
+        body.sidebar-collapsed .logout-text {
+            display: none;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            padding: 8px;
+        }
+
+        body.sidebar-collapsed .nav-icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        body.sidebar-collapsed .sidebar-profile {
+            justify-content: center;
+            padding: 9px 5px;
+        }
+
+        body.sidebar-collapsed .logout-button {
+            padding: 11px 5px;
+        }
+
+        /* Main Content */
+
+        .main {
+            margin-left: var(--sidebar-width);
+            padding: 35px 42px 50px;
+            max-width: 1700px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .mobile-menu-button {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--forest);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 19px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb strong {
+            color: var(--forest);
+        }
+
+        .admin-label {
+            background: var(--sage);
+            color: var(--forest);
+            padding: 9px 14px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        /* Welcome */
+
+        .welcome {
+            background: var(--forest);
+            color: white;
+            padding: 30px 34px;
+            border-radius: 17px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: 45px;
+            top: -110px;
+            box-shadow: 0 0 0 25px rgba(255,255,255,0.025),
+                        0 0 0 50px rgba(255,255,255,0.025);
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            color: #D5B18E;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .welcome h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            margin: 0 0 9px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome p {
+            color: #D1DED8;
+            font-size: 13px;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            line-height: 1.6;
+        }
+
+        /* Section Heading */
+
+        .section-heading {
+            margin: 28px 0 17px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--forest);
+            margin: 0;
+        }
+
+        .section-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 5px 0 0;
+        }
+
+        /* Date Filter */
+
+        .filter-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 13px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--forest);
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0 0 20px;
+        }
+
+        .filter-title span {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--sage);
+            border-radius: 9px;
+            font-size: 17px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: #52645F;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: white;
+            transition: 0.2s;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(198,139,89,0.12);
+        }
+
+        .search-btn {
+            padding: 13px 22px;
+            background: var(--forest);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            background: var(--forest-light);
+            transform: translateY(-2px);
+        }
+
+        .error {
+            color: #A13D35;
+            background: #FCE8E5;
+            border: 1px solid #F2CECA;
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-top: 17px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Report Overview */
+
+        .report-section {
+            margin-top: 32px;
+        }
+
+        .report-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .report-heading h2 {
+            color: var(--forest);
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            margin: 0;
+        }
+
+        .date-range {
+            background: var(--sage);
+            color: var(--forest);
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(23,47,53,0.10);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .icon-forest {
+            background: #E5ECE8;
+        }
+
+        .icon-pending {
+            background: #FFF0D9;
+        }
+
+        .icon-confirmed {
+            background: #E1EEE1;
+        }
+
+        .icon-cancelled {
+            background: #FCE8E5;
+        }
+
+        .icon-revenue {
+            background: #F5E9DD;
+        }
+
+        .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--forest);
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .card-caption {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 8px;
+        }
+
+        .card-total {
+            grid-column: span 2;
+            background: var(--forest);
+            border-color: var(--forest);
+        }
+
+        .card-total h3,
+        .card-total .card-caption {
+            color: #C2D1CA;
+        }
+
+        .card-total .number {
+            color: white;
+            font-size: 34px;
+        }
+
+        .card-total .card-icon {
+            background: rgba(255,255,255,0.12);
+            color: #F0C49D;
+        }
+
+        .back-link {
+            display: inline-flex;
+            margin-top: 25px;
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--terracotta);
+            transform: translateX(-3px);
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1100px) {
+            .dashboard {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .card-total {
+                grid-column: span 2;
+            }
+
+            .main {
+                padding-left: 28px;
+                padding-right: 28px;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 270px;
+                transform: translateX(-100%);
+            }
+
+            body.mobile-sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-collapsed {
+                --sidebar-width: 270px;
+            }
+
+            body.sidebar-collapsed .sidebar {
+                padding: 25px 16px 18px;
+            }
+
+            body.sidebar-collapsed .sidebar-header {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            body.sidebar-collapsed .brand {
+                font-size: 28px;
+            }
+
+            body.sidebar-collapsed .brand::before {
+                content: none;
+            }
+
+            body.sidebar-collapsed .brand span,
+            body.sidebar-collapsed .brand-subtitle,
+            body.sidebar-collapsed .nav-label,
+            body.sidebar-collapsed .nav-text,
+            body.sidebar-collapsed .admin-info,
+            body.sidebar-collapsed .logout-text {
+                display: initial;
+            }
+
+            body.sidebar-collapsed .nav-link {
+                justify-content: flex-start;
+                padding: 10px 12px;
+            }
+
+            body.sidebar-collapsed .nav-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            body.sidebar-collapsed .sidebar-profile {
+                justify-content: flex-start;
+                padding: 12px 10px;
+            }
+
+            body.sidebar-collapsed .logout-button {
+                padding: 11px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 25px 40px;
+            }
+
+            .mobile-menu-button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(10,25,28,0.48);
+                z-index: 999;
+            }
+
+            body.mobile-sidebar-open .sidebar-overlay {
+                display: block;
+            }
+
+            .topbar {
+                justify-content: flex-start;
+            }
+
+            .topbar .admin-label {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .main {
+                padding: 18px 13px 30px;
+            }
+
+            .topbar {
+                gap: 10px;
+                margin-bottom: 22px;
+            }
+
+            .breadcrumb {
+                font-size: 10px;
+            }
+
+            .admin-label {
+                padding: 8px 10px;
+                font-size: 9px;
+            }
+
+            .welcome {
+                padding: 25px 21px;
+            }
+
+            .welcome h1 {
+                font-size: 26px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+            }
+
+            .filter-card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .search-btn {
+                width: 100%;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .card-total {
+                grid-column: span 1;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .report-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .topbar .admin-label {
+                margin-left: 0;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .number {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="adminSidebar">
+
+    <div class="sidebar-header">
+        <a th:href="@{/admin/dashboard}" class="brand">Stay<span>Scape</span></a>
+
+        <button type="button"
+                class="sidebar-toggle"
+                id="sidebarToggle"
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar">
+            ‹
+        </button>
+    </div>
+
+    <div class="brand-subtitle">ADMIN COMMAND CENTER</div>
+
+    <div class="sidebar-divider"></div>
+
+    <nav>
+        <div class="nav-label">WORKSPACE</div>
+
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a th:href="@{/admin/users}" class="nav-link">
+            <span class="nav-icon">♙</span>
+            <span class="nav-text">Manage Users</span>
+        </a>
+
+        <a th:href="@{/admin/hotels}" class="nav-link">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-text">Manage Hotels</span>
+        </a>
+
+        <a th:href="@{/admin/reports}" class="nav-link active" aria-current="page">
+            <span class="nav-icon">▤</span>
+            <span class="nav-text">Booking Reports</span>
+        </a>
+
+        <a th:href="@{/admin/bookings}" class="nav-link">
+            <span class="nav-icon">▣</span>
+            <span class="nav-text">Manage Bookings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="nav-label">ACCOUNT</div>
+
+        <div class="sidebar-profile">
+            <div class="admin-avatar">SA</div>
+
+            <div class="admin-info">
+                <strong>Super Admin</strong>
+                <span>System Administrator</span>
+            </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit" class="logout-button">
+                <span class="logout-icon">↪</span>
+                <span class="logout-text">Logout</span>
+            </button>
+        </form>
+
+    </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<main class="main">
+
+    <div class="topbar">
+
+        <button type="button"
+                class="mobile-menu-button"
+                id="mobileMenuButton"
+                aria-label="Open navigation">
+            ☰
+        </button>
+
+        <div class="breadcrumb">
+            StayScape / Analytics / <strong>Booking Reports</strong>
+        </div>
+
+        <div class="admin-label">SUPER ADMIN</div>
+
+    </div>
+
+    <section class="welcome">
+        <div class="eyebrow">BUSINESS INTELLIGENCE</div>
+        <h1>Understand Your Performance.</h1>
+        <p>Explore booking activity and confirmed revenue across your selected date range.</p>
+    </section>
+
+    <div class="section-heading">
+        <h2>Generate a Report</h2>
+        <p>Choose a date range to view your booking and revenue performance</p>
+    </div>
+
+    <section class="filter-card">
+
+        <h3 class="filter-title">
+            <span>◷</span>
+            Select Date Range
+        </h3>
+
+        <form th:action="@{/admin/reports}" method="get" class="filter-form">
+
+            <div class="form-group">
+                <label for="startDate">START DATE</label>
+                <input type="date"
+                       id="startDate"
+                       name="startDate"
+                       th:value="${startDate}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="endDate">END DATE</label>
+                <input type="date"
+                       id="endDate"
+                       name="endDate"
+                       th:value="${endDate}"
+                       required>
+            </div>
+
+            <button type="submit" class="search-btn">
+                Search Reports →
+            </button>
+
+        </form>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}">
+        </p>
+
+    </section>
+
+    <div th:if="${reportTotalBookings != null}" class="report-section">
+
+        <div class="report-heading">
+            <div>
+                <h2>Report Overview</h2>
+                <p style="color: var(--muted); font-size: 12px; margin: 6px 0 0;">
+                    Summary of your selected reporting period
+                </p>
+            </div>
+
+            <div class="date-range">
+                <span th:text="${startDate}">Start Date</span>
+                &nbsp; → &nbsp;
+                <span th:text="${endDate}">End Date</span>
+            </div>
+        </div>
+
+        <div class="dashboard">
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Total Bookings</h3>
+                    <div class="card-icon icon-forest">▣</div>
+                </div>
+                <div class="number" th:text="${reportTotalBookings}">0</div>
+                <div class="card-caption">All bookings in this period</div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Pending Bookings</h3>
+                    <div class="card-icon icon-pending">◷</div>
+                </div>
+                <div class="number" th:text="${reportPendingBookings}">0</div>
+                <div class="card-caption">Awaiting confirmation</div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Confirmed Bookings</h3>
+                    <div class="card-icon icon-confirmed">✓</div>
+                </div>
+                <div class="number" th:text="${reportConfirmedBookings}">0</div>
+                <div class="card-caption">Successfully confirmed</div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <h3>Cancelled Bookings</h3>
+                    <div class="card-icon icon-cancelled">✕</div>
+                </div>
+                <div class="number" th:text="${reportCancelledBookings}">0</div>
+                <div class="card-caption">Cancelled during this period</div>
+            </div>
+
+            <div class="card card-total">
+                <div class="card-top">
+                    <h3>Total Confirmed Revenue</h3>
+                    <div class="card-icon icon-revenue">₹</div>
+                </div>
+                <div class="number">
+                    ₹<span th:text="${reportRevenue}">0</span>
+                </div>
+                <div class="card-caption">Revenue from confirmed bookings</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a th:href="@{/admin/dashboard}" class="back-link">
+        ← Back to Admin Dashboard
+    </a>
+
+</main>
+
+<script>
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function closeMobileSidebar() {
+        document.body.classList.remove('mobile-sidebar-open');
+        mobileMenuButton.setAttribute('aria-label', 'Open navigation');
+    }
+
+    sidebarToggle.addEventListener('click', function () {
+        if (window.innerWidth > 850) {
+            document.body.classList.toggle('sidebar-collapsed');
+
+            const collapsed = document.body.classList.contains('sidebar-collapsed');
+
+            sidebarToggle.textContent = collapsed ? '›' : '‹';
+            sidebarToggle.setAttribute(
+                'aria-label',
+                collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            );
+            sidebarToggle.setAttribute(
+                'title',
+                collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            );
+        } else {
+            closeMobileSidebar();
+        }
+    });
+
+    mobileMenuButton.addEventListener('click', function () {
+        document.body.classList.add('mobile-sidebar-open');
+        mobileMenuButton.setAttribute('aria-label', 'Close navigation');
+    });
+
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeMobileSidebar();
+        }
+    });
+
+    document.querySelectorAll('.sidebar .nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth <= 850) {
+                closeMobileSidebar();
+            }
+        });
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 850) {
+            closeMobileSidebar();
+        }
+    });
+</script>
+
+</body>
+</html>

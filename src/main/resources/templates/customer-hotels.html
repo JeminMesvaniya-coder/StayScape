@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayScape | Discover Your Next Stay</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --forest: #172f35;
+            --forest-light: #29464a;
+            --ivory: #f5f1e8;
+            --terracotta: #c68b59;
+            --sage: #dce5d9;
+            --text: #263b3c;
+            --muted: #788583;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* Navigation */
+        .navbar {
+            min-height: 78px;
+            padding: 15px 7%;
+            background: var(--forest);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: white;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .brand small {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 3px;
+            font-weight: 400;
+            color: #c8d3cd;
+            margin-top: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .nav-links .register-link,
+        .nav-links .dashboard-link {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        .nav-links .register-link:hover,
+        .nav-links .dashboard-link:hover {
+            background: #ad7144;
+        }
+
+        .nav-links .login-link,
+        .nav-links .bookings-link {
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--forest);
+            padding: 65px 7% 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 50%;
+            right: -100px;
+            top: -190px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: 80px;
+            bottom: -190px;
+        }
+
+        .hero-content {
+            max-width: 1250px;
+            margin: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            color: #e0b48e;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: clamp(38px, 6vw, 68px);
+            line-height: 1.12;
+            max-width: 750px;
+            letter-spacing: -2px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #d6a477;
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .hero-description {
+            color: #c4d0cb;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 560px;
+        }
+
+        .hero-bottom {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-top: 38px;
+            flex-wrap: wrap;
+        }
+
+        .hero-explore {
+            display: inline-block;
+            background: var(--terracotta);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .hero-explore:hover {
+            background: #ad7144;
+            transform: translateY(-2px);
+        }
+
+        .hero-note {
+            color: #c4d0cb;
+            font-size: 13px;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1250px;
+            margin: auto;
+            padding: 0 25px 70px;
+        }
+
+        .intro-section {
+            padding: 65px 0 30px;
+        }
+
+        .section-label {
+            color: #ad7144;
+            font-size: 11px;
+            letter-spacing: 3px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .intro-section h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(29px, 4vw, 42px);
+            color: var(--forest);
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .intro-section p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* Search and Filter */
+        .filter-panel {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0 35px;
+            box-shadow: 0 5px 25px rgba(23,47,53,0.06);
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box span {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 17px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 15px 14px 43px;
+            border: 1px solid #e3e8e3;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: #fbfcfa;
+        }
+
+        .search-box input:focus {
+            border-color: var(--terracotta);
+        }
+
+        .filter-panel select {
+            min-width: 190px;
+            padding: 14px;
+            border: 1px solid #e3e8e3;
+            border-radius: 7px;
+            background: #fbfcfa;
+            color: var(--text);
+            outline: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Hotel Cards */
+        .hotel-container {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .hotel-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #eaece5;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 16px 35px rgba(23,47,53,0.12);
+        }
+
+        .image-wrapper {
+            height: 235px;
+            position: relative;
+            overflow: hidden;
+            background: var(--sage);
+        }
+
+        .hotel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .hotel-card:hover .hotel-image {
+            transform: scale(1.05);
+        }
+
+        .no-image {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--forest);
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .no-image span {
+            font-size: 35px;
+        }
+
+        .stay-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--ivory);
+            color: var(--forest);
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hotel-info {
+            padding: 22px;
+        }
+
+        .hotel-city {
+            color: #ad7144;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 9px;
+        }
+
+        .hotel-info h3 {
+            color: var(--forest);
+            font-size: 21px;
+            margin-bottom: 11px;
+            line-height: 1.35;
+        }
+
+        .hotel-address {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .hotel-description {
+            color: #788583;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 17px;
+        }
+
+        .hotel-bottom {
+            border-top: 1px solid #edf0ea;
+            padding-top: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price-label {
+            color: #8b9691;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            color: var(--forest);
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .price small {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .hotel-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .details-button {
+            color: var(--forest);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .details-button:hover {
+            color: #ad7144;
+        }
+
+        .book-button {
+            display: inline-block;
+            background: var(--forest);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .book-button:hover {
+            background: var(--terracotta);
+        }
+
+        /* Empty State */
+        .empty-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 55px 20px;
+            background: white;
+            border-radius: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .empty-message span {
+            display: block;
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .empty-message strong {
+            display: block;
+            color: var(--forest);
+            font-size: 19px;
+            margin-bottom: 5px;
+        }
+
+        /* Bottom Section */
+        .closing-section {
+            margin-top: 65px;
+            background: var(--sage);
+            padding: 35px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .closing-section h3 {
+            color: var(--forest);
+            font-family: Georgia, serif;
+            font-size: 25px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .closing-section p {
+            color: #64746e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .closing-icon {
+            font-size: 45px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--forest);
+            color: #c4d0cb;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .footer strong {
+            color: white;
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 950px) {
+            .hotel-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                justify-content: center;
+                flex-direction: column;
+                padding: 18px 15px;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 7px;
+            }
+
+            .nav-links a {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+
+            .hero {
+                padding: 55px 23px 75px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .main-content {
+                padding: 0 16px 45px;
+            }
+
+            .intro-section {
+                padding-top: 45px;
+            }
+
+            .hotel-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .filter-panel {
+                padding: 13px;
+            }
+
+            .search-box,
+            .filter-panel select {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .image-wrapper {
+                height: 220px;
+            }
+
+            .closing-section {
+                padding: 25px;
+            }
+
+            .closing-icon {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+
+    <a th:href="@{/customer/hotels}" class="brand">
+        Stay<span>Scape</span>
+        <small>DISCOVER YOUR NEXT STAY</small>
+    </a>
+
+    <div class="nav-links">
+
+        <!-- Guest Navigation -->
+        <th:block th:if="${isGuest}">
+            <a th:href="@{/admin/login(redirect='/customer/hotels')}"
+               class="login-link">Login</a>
+
+            <a th:href="@{/create-account}"
+               class="register-link">Create Account</a>
+        </th:block>
+
+        <!-- Customer Navigation -->
+        <th:block th:if="${isLoggedInCustomer}">
+            <a th:href="@{/customer/dashboard}"
+               class="dashboard-link">My Dashboard</a>
+
+            <a th:href="@{/customer/bookings}"
+               class="bookings-link">My Bookings</a>
+        </th:block>
+
+        <!-- Hotel Owner Navigation -->
+        <th:block th:if="${isLoggedInOwner}">
+            <a th:href="@{/owner/dashboard}"
+               class="dashboard-link">Owner Dashboard</a>
+
+            <a th:href="@{/customer/hotels}"
+               class="bookings-link">Explore Hotels</a>
+        </th:block>
+
+        <!-- Super Admin Navigation -->
+        <th:block th:if="${isLoggedInAdmin}">
+            <a th:href="@{/admin/dashboard}"
+               class="dashboard-link">Admin Dashboard</a>
+
+            <a th:href="@{/customer/hotels}"
+               class="bookings-link">Explore Hotels</a>
+        </th:block>
+
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="eyebrow">A DIFFERENT WAY TO TRAVEL</div>
+
+        <h1>
+            Not Just a Stay.<br>
+            <span>A Story to Remember.</span>
+        </h1>
+
+        <p class="hero-description">
+            Every journey deserves a beautiful place to pause.
+            Discover thoughtfully selected stays and find a place
+            that feels right for your next adventure.
+        </p>
+
+        <div class="hero-bottom">
+
+            <a href="#discover" class="hero-explore">
+                Explore Stays &nbsp; →
+            </a>
+
+            <span class="hero-note">
+                Find your place. Make your memories.
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Main Content -->
+<main class="main-content" id="discover">
+
+    <section class="intro-section">
+
+        <div class="section-label">THE STAY COLLECTION</div>
+
+        <h2>Find a place that feels like yours.</h2>
+
+        <p>
+            Explore available stays, discover new places and choose
+            the perfect space for your next journey.
+        </p>
+
+    </section>
+
+    <!-- Search and Sorting -->
+    <div class="filter-panel">
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="text"
+                   id="hotelSearch"
+                   placeholder="Search by hotel name or city...">
+        </div>
+
+        <select id="priceSort">
+            <option value="default">Sort by: Recommended</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+        </select>
+
+    </div>
+
+    <!-- Hotel Cards -->
+    <div class="hotel-container" id="hotelContainer">
+
+        <div class="hotel-card"
+             th:each="hotel : ${hotels}"
+             th:attr="data-name=${hotel.name},
+                      data-city=${hotel.city},
+                      data-price=${hotel.roomPrice}">
+
+            <div class="image-wrapper">
+
+                <img th:if="${hotel.imagePath != null and !hotel.imagePath.isEmpty()}"
+                     th:src="@{${hotel.imagePath}}"
+                     alt="Hotel Image"
+                     class="hotel-image">
+
+                <div th:if="${hotel.imagePath == null or hotel.imagePath.isEmpty()}"
+                     class="no-image">
+                    <span>⌂</span>
+                    Image Coming Soon
+                </div>
+
+                <div class="stay-tag">DISCOVER STAY</div>
+
+            </div>
+
+            <div class="hotel-info">
+
+                <div class="hotel-city"
+                     th:text="${hotel.city}">
+                    City
+                </div>
+
+                <h3 th:text="${hotel.name}">
+                    Hotel Name
+                </h3>
+
+                <p class="hotel-address"
+                   th:if="${hotel.address != null and !hotel.address.isEmpty()}"
+                   th:text="${hotel.address}">
+                </p>
+
+                <p class="hotel-description"
+                   th:if="${hotel.description != null and !hotel.description.isEmpty()}"
+                   th:text="${hotel.description}">
+                </p>
+
+                <div class="hotel-bottom">
+
+                    <div>
+                        <div class="price-label">Starting from</div>
+
+                        <div class="price">
+                            ₹<span th:text="${hotel.roomPrice}">0</span>
+                            <small>/ night</small>
+                        </div>
+                    </div>
+
+                    <div class="hotel-actions">
+
+                        <a th:href="@{/customer/hotels/{id}(id=${hotel.id})}"
+                           class="details-button">
+                            Explore Details →
+                        </a>
+
+                        <!-- Booking Button for Customers -->
+                        <th:block th:if="${isLoggedInCustomer}">
+                            <a th:href="@{/customer/hotels/{id}/book(id=${hotel.id})}"
+                               class="book-button">
+                                Book Your Stay
+                            </a>
+                        </th:block>
+
+                        <!-- Login Button for Guests -->
+                        <th:block th:if="${isGuest}">
+                            <a th:href="@{/admin/login(redirect='/customer/hotels')}"
+                               class="book-button">
+                                Login to Book
+                            </a>
+                        </th:block>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- No hotels from database -->
+        <div class="empty-message"
+             th:if="${#lists.isEmpty(hotels)}">
+
+            <span>⌂</span>
+            <strong>New stays are on their way.</strong>
+            No approved hotels are available right now.
+            Please check back soon.
+
+        </div>
+
+        <!-- No search results -->
+        <div class="empty-message"
+             id="noSearchResults"
+             style="display: none;">
+
+            <span>⌕</span>
+            <strong>No matching stays found.</strong>
+            Try searching with another hotel name or city.
+
+        </div>
+
+    </div>
+
+    <!-- Closing Section -->
+    <section class="closing-section">
+
+        <div>
+            <h3>Your next memorable journey starts here.</h3>
+
+            <p>
+                Take your time, explore your options and discover
+                a stay worth looking forward to.
+            </p>
+        </div>
+
+        <div class="closing-icon">✦</div>
+
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+
+    <strong>StayScape</strong>
+
+    <p>
+        Discover Your Next Stay · Make Every Journey Meaningful
+    </p>
+
+    <p>© 2026 StayScape. All Rights Reserved.</p>
+
+</footer>
+
+<!-- Search and Sorting -->
+<script>
+    const searchInput = document.getElementById("hotelSearch");
+    const sortSelect = document.getElementById("priceSort");
+    const hotelContainer = document.getElementById("hotelContainer");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    function filterAndSortHotels() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const sortValue = sortSelect.value;
+
+        const cards = Array.from(
+            hotelContainer.querySelectorAll(".hotel-card")
+        );
+
+        cards.forEach(card => {
+
+            const hotelName = (card.dataset.name || "").toLowerCase();
+            const hotelCity = (card.dataset.city || "").toLowerCase();
+
+            const matchesSearch =
+                hotelName.includes(searchValue) ||
+                hotelCity.includes(searchValue);
+
+            card.style.display = matchesSearch ? "" : "none";
+
+        });
+
+        const visibleCards = cards.filter(
+            card => card.style.display !== "none"
+        );
+
+        if (sortValue === "low") {
+
+            visibleCards.sort((a, b) => {
+                return Number(a.dataset.price) - Number(b.dataset.price);
+            });
+
+        } else if (sortValue === "high") {
+
+            visibleCards.sort((a, b) => {
+                return Number(b.dataset.price) - Number(a.dataset.price);
+            });
+
+        }
+
+        visibleCards.forEach(card => {
+            hotelContainer.insertBefore(card, noSearchResults);
+        });
+
+        noSearchResults.style.display =
+            visibleCards.length === 0 && cards.length > 0
+                ? "block"
+                : "none";
+    }
+
+    searchInput.addEventListener("input", filterAndSortHotels);
+    sortSelect.addEventListener("change", filterAndSortHotels);
+</script>
+
+</body>
+</html>

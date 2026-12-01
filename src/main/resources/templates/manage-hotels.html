@@ -1,0 +1,1210 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Hotels | StayScape Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --forest-light: #24464B;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263B3D;
+        --muted: #7C8985;
+        --white: #FFFFFF;
+        --border: #E8E7DF;
+        --shadow: 0 8px 28px rgba(23, 47, 53, 0.06);
+
+        --sidebar-width: 270px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-width);
+        padding: 25px 16px 18px;
+        background: linear-gradient(180deg, #172F35 0%, #10272D 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        overflow-y: auto;
+        transition: width 0.3s ease, transform 0.3s ease;
+        scrollbar-width: thin;
+        scrollbar-color: #456066 transparent;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 5px;
+    }
+
+    .brand {
+        font-family: 'Playfair Display', serif;
+        font-size: 29px;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .sidebar-toggle {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 9px;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .sidebar-toggle:hover {
+        background: rgba(255,255,255,0.17);
+    }
+
+    .brand-subtitle {
+        color: #AFC2B8;
+        font-size: 9px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        margin: 7px 10px 29px;
+        white-space: nowrap;
+    }
+
+    .sidebar-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.1);
+        margin: 0 5px 15px;
+    }
+
+    .nav-label {
+        color: #8FA9A0;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.7px;
+        margin: 16px 12px 10px;
+        white-space: nowrap;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .nav-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        color: #D5E0DB;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.09);
+        color: white;
+    }
+
+    .nav-link.active {
+        background: rgba(198,139,89,0.17);
+        color: #F3C69F;
+    }
+
+    .nav-link.active::before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        background: var(--terracotta);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .nav-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(255,255,255,0.07);
+        font-size: 16px;
+    }
+
+    .nav-link.active .nav-icon {
+        background: rgba(198,139,89,0.2);
+    }
+
+    .nav-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 10px;
+        margin-top: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 11px;
+        background: rgba(255,255,255,0.06);
+    }
+
+    .admin-avatar {
+        width: 37px;
+        height: 37px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--terracotta);
+        color: white;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .admin-info {
+        min-width: 0;
+    }
+
+    .admin-info strong {
+        display: block;
+        color: white;
+        font-size: 11px;
+    }
+
+    .admin-info span {
+        display: block;
+        color: #AFC2B8;
+        font-size: 9px;
+        margin-top: 3px;
+    }
+
+    .logout-form {
+        margin-top: 10px;
+    }
+
+    .logout-button {
+        width: 100%;
+        padding: 11px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        background: rgba(198,139,89,0.13);
+        color: #F0C49D;
+        border: 1px solid rgba(198,139,89,0.25);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .logout-button:hover {
+        background: rgba(198,139,89,0.25);
+    }
+
+    .logout-icon {
+        font-size: 17px;
+    }
+
+    /* COLLAPSED SIDEBAR */
+
+    body.sidebar-collapsed {
+        --sidebar-width: 86px;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    body.sidebar-collapsed .sidebar-header {
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    body.sidebar-collapsed .brand {
+        font-size: 0;
+    }
+
+    body.sidebar-collapsed .brand::before {
+        content: "S";
+        font-family: 'Playfair Display', serif;
+        font-size: 30px;
+        color: var(--terracotta);
+    }
+
+    body.sidebar-collapsed .brand span,
+    body.sidebar-collapsed .brand-subtitle,
+    body.sidebar-collapsed .nav-label,
+    body.sidebar-collapsed .nav-text,
+    body.sidebar-collapsed .admin-info,
+    body.sidebar-collapsed .logout-text {
+        display: none;
+    }
+
+    body.sidebar-collapsed .sidebar-divider {
+        margin-top: 18px;
+    }
+
+    body.sidebar-collapsed .nav-link {
+        justify-content: center;
+        padding: 7px;
+    }
+
+    body.sidebar-collapsed .nav-link.active::before {
+        left: -13px;
+    }
+
+    body.sidebar-collapsed .nav-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    body.sidebar-collapsed .sidebar-profile {
+        justify-content: center;
+        padding: 9px 5px;
+    }
+
+    body.sidebar-collapsed .logout-button {
+        padding: 11px 5px;
+    }
+
+    /* MOBILE NAVIGATION */
+
+    .mobile-menu-button {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 9px;
+        color: var(--forest);
+        font-size: 19px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    /* MAIN CONTENT */
+
+    .main {
+        margin-left: var(--sidebar-width);
+        padding: 35px 42px 50px;
+        max-width: 1800px;
+        min-height: 100vh;
+        transition: margin-left 0.3s ease;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .breadcrumb {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .breadcrumb strong {
+        color: var(--forest);
+    }
+
+    .admin-label {
+        background: var(--sage);
+        color: var(--forest);
+        padding: 9px 14px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        white-space: nowrap;
+    }
+
+    /* WELCOME SECTION */
+
+    .welcome {
+        background: linear-gradient(115deg, #172F35, #24464B);
+        color: white;
+        padding: 32px 35px;
+        border-radius: 17px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        right: 45px;
+        top: -110px;
+        box-shadow: 0 0 0 25px rgba(255,255,255,0.025),
+                    0 0 0 50px rgba(255,255,255,0.025);
+    }
+
+    .eyebrow {
+        color: #D5B18E;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .welcome h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 32px;
+        margin: 0 0 9px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome p {
+        color: #D1DED8;
+        font-size: 13px;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        line-height: 1.7;
+    }
+
+    /* ALERT MESSAGES */
+
+    .alert {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin: 0 0 20px;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert-success {
+        background: #E1EEE1;
+        color: #28633D;
+        border: 1px solid #C7DEC9;
+    }
+
+    .alert-danger {
+        background: #FCE8E5;
+        color: #A13D35;
+        border: 1px solid #F0CECA;
+    }
+
+    /* SECTION HEADING */
+
+    .section-heading {
+        margin: 28px 0 18px;
+    }
+
+    .section-heading h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        color: var(--forest);
+        margin: 0;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 5px 0 0;
+    }
+
+    /* HOTEL TABLE */
+
+    .table-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .table-header h3 {
+        color: var(--forest);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .table-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .table-tag {
+        background: var(--sage);
+        color: var(--forest);
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+    }
+
+    thead {
+        background: #F7F7F2;
+    }
+
+    th {
+        color: #71807A;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 16px 15px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 15px;
+        border-top: 1px solid #F0F0EA;
+        font-size: 12px;
+        color: #425452;
+        vertical-align: middle;
+    }
+
+    tbody tr {
+        transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+        background: #FAFAF6;
+    }
+
+    .hotel-image {
+        width: 90px;
+        height: 66px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+        background: #EEF0EB;
+    }
+
+    .no-image {
+        width: 90px;
+        height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #E9EFEB;
+        color: #71807A;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .hotel-name {
+        color: var(--forest);
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .price {
+        color: var(--forest);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .PENDING {
+        background: #FFF0D9;
+        color: #98621D;
+    }
+
+    .ACTIVE {
+        background: #E1EEE1;
+        color: #28633D;
+    }
+
+    .BLOCKED {
+        background: #FCE8E5;
+        color: #A13D35;
+    }
+
+    /* ACTION BUTTONS */
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .action-form {
+        margin: 0;
+    }
+
+    .btn {
+        padding: 9px 12px;
+        border: none;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-approve {
+        background: #E1EEE1;
+        color: #28633D;
+    }
+
+    .btn-approve:hover {
+        background: #CBE2CD;
+    }
+
+    .btn-reject {
+        background: #FCE8E5;
+        color: #A13D35;
+    }
+
+    .btn-reject:hover {
+        background: #F5D4D0;
+    }
+
+    .approved-text {
+        color: #28633D;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .blocked-text {
+        color: #A13D35;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: var(--muted);
+        padding: 45px 20px;
+        font-size: 13px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        margin-top: 22px;
+        color: var(--forest);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .back-link:hover {
+        color: var(--terracotta);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+        .main {
+            padding: 30px 25px 45px;
+        }
+    }
+
+    @media (max-width: 850px) {
+        .sidebar {
+            width: 270px;
+            transform: translateX(-100%);
+        }
+
+        body.mobile-sidebar-open .sidebar {
+            transform: translateX(0);
+        }
+
+        body.sidebar-collapsed {
+            --sidebar-width: 270px;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            padding: 25px 16px 18px;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: space-between;
+            flex-direction: row;
+        }
+
+        body.sidebar-collapsed .brand {
+            font-size: 29px;
+        }
+
+        body.sidebar-collapsed .brand::before {
+            content: none;
+        }
+
+        body.sidebar-collapsed .brand span,
+        body.sidebar-collapsed .brand-subtitle,
+        body.sidebar-collapsed .nav-label,
+        body.sidebar-collapsed .nav-text,
+        body.sidebar-collapsed .admin-info,
+        body.sidebar-collapsed .logout-text {
+            display: initial;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: flex-start;
+            padding: 8px 11px;
+        }
+
+        body.sidebar-collapsed .nav-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        body.sidebar-collapsed .sidebar-profile {
+            justify-content: flex-start;
+            padding: 12px 10px;
+        }
+
+        body.sidebar-collapsed .logout-button {
+            padding: 11px 12px;
+        }
+
+        .main {
+            margin-left: 0 !important;
+            padding: 27px 23px 40px;
+        }
+
+        .mobile-menu-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8,25,28,0.48);
+            z-index: 999;
+        }
+
+        body.mobile-sidebar-open .sidebar-overlay {
+            display: block;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .main {
+            padding: 19px 14px 30px;
+        }
+
+        .topbar {
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+
+        .topbar-left {
+            align-items: flex-start;
+        }
+
+        .breadcrumb {
+            line-height: 1.7;
+            padding-top: 4px;
+        }
+
+        .admin-label {
+            padding: 8px 10px;
+            font-size: 9px;
+        }
+
+        .welcome {
+            padding: 25px 21px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+        }
+
+        .welcome p {
+            font-size: 12px;
+        }
+
+        .table-header {
+            padding: 15px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .admin-label {
+            display: none;
+        }
+
+        .welcome h1 {
+            font-size: 23px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ADMIN SIDEBAR -->
+<aside class="sidebar" id="adminSidebar">
+
+  <div class="sidebar-header">
+
+    <a th:href="@{/admin/dashboard}" class="brand">
+      Stay<span>Scape</span>
+    </a>
+
+    <button type="button"
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar">
+      ‹
+    </button>
+
+  </div>
+
+  <div class="brand-subtitle">ADMIN COMMAND CENTER</div>
+
+  <div class="sidebar-divider"></div>
+
+  <nav>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <div class="nav-links">
+
+      <a th:href="@{/admin/dashboard}" class="nav-link">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-text">Dashboard</span>
+      </a>
+
+    </div>
+
+    <div class="nav-label">MANAGEMENT</div>
+
+    <div class="nav-links">
+
+      <a th:href="@{/admin/users}" class="nav-link">
+        <span class="nav-icon">♙</span>
+        <span class="nav-text">Manage Users</span>
+      </a>
+
+      <a th:href="@{/admin/hotels}" class="nav-link active">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-text">Manage Hotels</span>
+      </a>
+
+      <a th:href="@{/admin/reports}" class="nav-link">
+        <span class="nav-icon">▥</span>
+        <span class="nav-text">Booking Reports</span>
+      </a>
+
+      <a th:href="@{/admin/bookings}" class="nav-link">
+        <span class="nav-icon">▤</span>
+        <span class="nav-text">Manage All Bookings</span>
+      </a>
+
+    </div>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <div class="nav-label">ACCOUNT</div>
+
+    <div class="sidebar-profile">
+
+      <div class="admin-avatar">SA</div>
+
+      <div class="admin-info">
+        <strong>Super Admin</strong>
+        <span>System Administrator</span>
+      </div>
+
+    </div>
+
+    <form th:action="@{/logout}" method="post" class="logout-form">
+
+      <button type="submit" class="logout-button">
+        <span class="logout-icon">↪</span>
+        <span class="logout-text">Logout</span>
+      </button>
+
+    </form>
+
+  </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <div class="topbar">
+
+    <div class="topbar-left">
+
+      <button type="button"
+              class="mobile-menu-button"
+              id="mobileMenuButton"
+              aria-label="Open navigation">
+        ☰
+      </button>
+
+      <div class="breadcrumb">
+        StayScape / Management / <strong>Manage Hotels</strong>
+      </div>
+
+    </div>
+
+    <div class="admin-label">SUPER ADMIN</div>
+
+  </div>
+
+  <section class="welcome">
+
+    <div class="eyebrow">PROPERTY MANAGEMENT</div>
+
+    <h1>Manage Your Properties.</h1>
+
+    <p>
+      Review hotel registrations, verify property information and manage platform listings.
+    </p>
+
+  </section>
+
+  <!-- Success Message -->
+  <div th:if="${success}" class="alert alert-success">
+    <span>✓</span>
+    <span th:text="${success}"></span>
+  </div>
+
+  <!-- Error Message -->
+  <div th:if="${error}" class="alert alert-danger">
+    <span>!</span>
+    <span th:text="${error}"></span>
+  </div>
+
+  <div class="section-heading">
+
+    <h2>Hotel Directory</h2>
+
+    <p>All properties registered by hotel owners on StayScape</p>
+
+  </div>
+
+  <section class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h3>Registered Hotels</h3>
+        <p>Property information, ownership and approval status</p>
+      </div>
+
+      <span class="table-tag">PROPERTY MANAGEMENT</span>
+
+    </div>
+
+    <div class="table-scroll">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Hotel</th>
+          <th>Image</th>
+          <th>City</th>
+          <th>Address</th>
+          <th>Room Price</th>
+          <th>Hotel Owner</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="hotel : ${hotels}">
+
+          <td th:text="${hotel.id}"></td>
+
+          <td>
+            <div class="hotel-name" th:text="${hotel.name}"></div>
+          </td>
+
+          <td>
+
+            <img th:if="${hotel.imagePath != null}"
+                 th:src="@{${hotel.imagePath}}"
+                 alt="Hotel Image"
+                 class="hotel-image">
+
+            <div th:if="${hotel.imagePath == null}"
+                 class="no-image">
+              No Image
+            </div>
+
+          </td>
+
+          <td th:text="${hotel.city}"></td>
+
+          <td th:text="${hotel.address}"></td>
+
+          <td>
+                        <span class="price">
+                            ₹<span th:text="${hotel.roomPrice}"></span>
+                        </span>
+          </td>
+
+          <td th:text="${hotel.owner.name}"></td>
+
+          <td>
+
+                        <span class="status"
+                              th:classappend="${hotel.status}"
+                              th:text="${hotel.status}">
+                        </span>
+
+          </td>
+
+          <td>
+
+            <div th:if="${hotel.status.name() == 'PENDING'}"
+                 class="action-group">
+
+              <!-- Approve Hotel -->
+              <form th:action="@{/admin/hotels/{id}/approve(id=${hotel.id})}"
+                    method="post"
+                    class="action-form">
+
+                <button type="submit"
+                        class="btn btn-approve"
+                        onclick="return confirm('Are you sure you want to approve this hotel?');">
+                  ✓ Approve
+                </button>
+
+              </form>
+
+              <!-- Reject Hotel -->
+              <form th:action="@{/admin/hotels/{id}/reject(id=${hotel.id})}"
+                    method="post"
+                    class="action-form">
+
+                <button type="submit"
+                        class="btn btn-reject"
+                        onclick="return confirm('Are you sure you want to reject this hotel?');">
+                  ✕ Reject
+                </button>
+
+              </form>
+
+            </div>
+
+            <span th:if="${hotel.status.name() == 'ACTIVE'}"
+                  class="approved-text">
+                            ✓ Approved
+                        </span>
+
+            <span th:if="${hotel.status.name() == 'BLOCKED'}"
+                  class="blocked-text">
+                            Rejected / Blocked
+                        </span>
+
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(hotels)}">
+
+          <td colspan="9" class="empty-message">
+
+            <div style="font-size: 30px; margin-bottom: 10px;">
+              ⌂
+            </div>
+
+            No hotels found.
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <a th:href="@{/admin/dashboard}" class="back-link">
+    ← Back to Admin Dashboard
+  </a>
+
+</main>
+
+<script>
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const mobileMenuButton = document.getElementById('mobileMenuButton');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+
+  function closeMobileSidebar() {
+      document.body.classList.remove('mobile-sidebar-open');
+  }
+
+  sidebarToggle.addEventListener('click', function () {
+
+      if (window.innerWidth > 850) {
+
+          document.body.classList.toggle('sidebar-collapsed');
+
+          const collapsed = document.body.classList.contains('sidebar-collapsed');
+
+          sidebarToggle.textContent = collapsed ? '›' : '‹';
+
+          sidebarToggle.setAttribute(
+              'aria-label',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+          sidebarToggle.setAttribute(
+              'title',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+      } else {
+          closeMobileSidebar();
+      }
+
+  });
+
+  mobileMenuButton.addEventListener('click', function () {
+      document.body.classList.toggle('mobile-sidebar-open');
+  });
+
+  sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+  sidebarLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+          closeMobileSidebar();
+      });
+  });
+
+  document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+          closeMobileSidebar();
+      }
+  });
+
+  window.addEventListener('resize', function () {
+
+      if (window.innerWidth > 850) {
+          closeMobileSidebar();
+      }
+
+  });
+</script>
+
+</body>
+</html>

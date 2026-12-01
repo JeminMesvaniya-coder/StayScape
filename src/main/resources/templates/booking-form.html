@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Booking | StayScape</title>
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #263B3D;
+            --muted: #718080;
+            --white: #FFFFFF;
+            --border: #E4E8E2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            background: var(--forest);
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--white);
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #E5EAE5;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--terracotta);
+        }
+
+        .page-header {
+            background: var(--forest);
+            padding: 45px 7% 75px;
+            color: white;
+        }
+
+        .breadcrumb {
+            color: #C5D1CB;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .breadcrumb a {
+            color: #C5D1CB;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 43px);
+            margin: 0 0 12px;
+        }
+
+        .page-header p {
+            color: #D5DED8;
+            line-height: 1.7;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .main-container {
+            max-width: 1120px;
+            margin: -35px auto 70px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .booking-card,
+        .summary-card {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 12px 35px rgba(23, 47, 53, 0.07);
+        }
+
+        .section-heading {
+            margin: 0 0 8px;
+            color: var(--forest);
+            font-size: 23px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 28px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--forest);
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 15px;
+            color: var(--text);
+            background: #FCFCFA;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.12);
+        }
+
+        .availability-box {
+            background: #F0F5EF;
+            border: 1px solid #E0E9DE;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 5px 0 23px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest);
+            min-height: 45px;
+        }
+
+        .price-preview {
+            background: var(--ivory);
+            border-radius: 12px;
+            padding: 17px;
+            margin: 0 0 24px;
+        }
+
+        .price-preview-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .price-preview strong {
+            color: var(--forest);
+            font-size: 24px;
+        }
+
+        .price-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .confirm-button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            background: var(--terracotta);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .confirm-button:hover:not(:disabled) {
+            background: #AD7445;
+            transform: translateY(-2px);
+        }
+
+        .confirm-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: #A83232;
+            background: #FFF0ED;
+            border: 1px solid #F3D1C9;
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .summary-card {
+            position: sticky;
+            top: 25px;
+        }
+
+        .hotel-label {
+            color: var(--terracotta);
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hotel-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .no-image {
+            width: 100%;
+            height: 190px;
+            border-radius: 12px;
+            background: var(--sage);
+            color: var(--forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .hotel-name {
+            font-size: 22px;
+            color: var(--forest);
+            margin: 0 0 10px;
+        }
+
+        .hotel-location {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .summary-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 20px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .summary-row span:first-child {
+            color: var(--muted);
+        }
+
+        .summary-row span:last-child {
+            color: var(--forest);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .night-price {
+            color: var(--forest);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .night-price small {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .secure-note {
+            background: #F0F5EF;
+            padding: 14px;
+            border-radius: 10px;
+            color: var(--forest);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 22px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 23px;
+            color: var(--forest);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link:hover {
+            color: var(--terracotta);
+        }
+
+        .footer {
+            background: var(--forest);
+            color: #C5D1CB;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        .footer strong {
+            color: white;
+        }
+
+        @media (max-width: 800px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                max-width: 650px;
+            }
+
+            .summary-card {
+                position: static;
+                grid-row: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 17px 5%;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .page-header {
+                padding: 35px 6% 65px;
+            }
+
+            .main-container {
+                padding: 0 14px;
+                margin-bottom: 40px;
+                gap: 17px;
+            }
+
+            .booking-card,
+            .summary-card {
+                padding: 22px 18px;
+                border-radius: 14px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .hotel-image,
+            .no-image {
+                height: 170px;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const checkIn = document.getElementById("checkInDate");
+            const checkOut = document.getElementById("checkOutDate");
+            const numberOfGuests = document.getElementById("numberOfGuests");
+            const availabilityMessage = document.getElementById("availabilityMessage");
+            const bookingButton = document.getElementById("bookingButton");
+            const estimatedTotal = document.getElementById("estimatedTotal");
+            const estimatedNights = document.getElementById("estimatedNights");
+
+            const hotelId = [[${hotel.id}]];
+            const roomPrice = Number([[${hotel.roomPrice}]]);
+
+            let availabilityRequestId = 0;
+
+            bookingButton.disabled = true;
+
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+            const todayString = `${year}-${month}-${day}`;
+
+            checkIn.min = todayString;
+            checkOut.min = todayString;
+
+            function updatePrice() {
+                if (!checkIn.value || !checkOut.value ||
+                    checkOut.value <= checkIn.value) {
+
+                    estimatedTotal.textContent = "₹0";
+                    estimatedNights.textContent = "Select your dates";
+                    return;
+                }
+
+                const start = new Date(checkIn.value + "T00:00:00");
+                const end = new Date(checkOut.value + "T00:00:00");
+
+                const nights = Math.round((end - start) / 86400000);
+                const total = nights * roomPrice;
+
+                estimatedTotal.textContent =
+                    "₹" + total.toLocaleString("en-IN");
+
+                estimatedNights.textContent =
+                    nights + (nights === 1 ? " night" : " nights");
+            }
+
+            function disableBooking() {
+                bookingButton.disabled = true;
+            }
+
+            checkIn.addEventListener("change", function () {
+
+                checkOut.min = checkIn.value || todayString;
+
+                if (checkOut.value && checkOut.value <= checkIn.value) {
+                    checkOut.value = "";
+                }
+
+                updatePrice();
+                checkAvailability();
+            });
+
+            checkOut.addEventListener("change", function () {
+
+                if (checkIn.value && checkOut.value <= checkIn.value) {
+                    alert("Check-out date must be after check-in date.");
+                    checkOut.value = "";
+                }
+
+                updatePrice();
+                checkAvailability();
+            });
+
+            function checkAvailability() {
+
+                const currentRequestId = ++availabilityRequestId;
+                const guests = Number(numberOfGuests.value);
+
+                disableBooking();
+
+                if (!Number.isInteger(guests) || guests < 1 || guests > 10) {
+                    availabilityMessage.textContent =
+                        "Number of guests must be between 1 and 10.";
+                    availabilityMessage.style.color = "#A83232";
+                    return;
+                }
+
+                if (!checkIn.value || !checkOut.value ||
+                    checkOut.value <= checkIn.value) {
+
+                    availabilityMessage.textContent =
+                        "Select valid check-in and check-out dates.";
+                    availabilityMessage.style.color = "#718080";
+                    return;
+                }
+
+                availabilityMessage.textContent = "Checking room availability...";
+                availabilityMessage.style.color = "#172F35";
+
+                fetch(`/customer/hotels/${hotelId}/availability?checkInDate=${checkIn.value}&checkOutDate=${checkOut.value}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Unable to check room availability.");
+                        }
+
+                        return response.text();
+                    })
+                    .then(availableRooms => {
+
+                        if (currentRequestId !== availabilityRequestId) {
+                            return;
+                        }
+
+                        const rooms = Number(availableRooms);
+
+                        if (!Number.isFinite(rooms) || rooms < 0) {
+                            throw new Error("Invalid availability response.");
+                        }
+
+                        if (rooms <= 0) {
+                            availabilityMessage.textContent =
+                                "Sorry! No rooms available for these dates.";
+                            availabilityMessage.style.color = "#A83232";
+                            disableBooking();
+                        } else {
+                            availabilityMessage.textContent =
+                                `✓ ${rooms} room(s) available for your selected dates.`;
+                            availabilityMessage.style.color = "#28734D";
+                            bookingButton.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+
+                        if (currentRequestId !== availabilityRequestId) {
+                            return;
+                        }
+
+                        availabilityMessage.textContent = error.message;
+                        availabilityMessage.style.color = "#A83232";
+                        disableBooking();
+                    });
+            }
+
+            numberOfGuests.addEventListener("input", checkAvailability);
+            numberOfGuests.addEventListener("change", checkAvailability);
+
+            updatePrice();
+        });
+    </script>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a th:href="@{/customer/hotels}" class="brand">
+        Stay<span>Scape</span>
+    </a>
+
+    <div class="nav-links">
+        <a th:href="@{/customer/hotels}">Explore Hotels</a>
+        <a th:href="@{/customer/dashboard}">Dashboard</a>
+        <a th:href="@{/customer/bookings}">My Bookings</a>
+    </div>
+</nav>
+
+<header class="page-header">
+    <div class="breadcrumb">
+        <a th:href="@{/customer/hotels}">Explore Hotels</a>
+        &nbsp; / &nbsp; Complete Your Booking
+    </div>
+
+    <h1>Make This Stay Yours.</h1>
+    <p>A few details away from your next memorable experience.</p>
+</header>
+
+<main class="main-container">
+
+    <section class="booking-card">
+
+        <h2 class="section-heading">Your Stay Details</h2>
+        <p class="section-description">
+            Choose your dates and the number of guests to continue.
+        </p>
+
+        <div th:if="${errorMessage}" class="error-message">
+            <strong>Booking could not be completed</strong>
+            <p th:text="${errorMessage}" style="margin: 7px 0 0;"></p>
+        </div>
+
+        <form th:action="@{/customer/hotels/{id}/book(id=${hotel.id})}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="checkInDate">Check-in Date</label>
+                    <input type="date"
+                           id="checkInDate"
+                           name="checkInDate"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkOutDate">Check-out Date</label>
+                    <input type="date"
+                           id="checkOutDate"
+                           name="checkOutDate"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="availability-box" id="availabilityMessage">
+                Select your dates to check room availability.
+            </div>
+
+            <div class="form-group">
+                <label for="numberOfGuests">Number of Guests</label>
+                <input type="number"
+                       id="numberOfGuests"
+                       name="numberOfGuests"
+                       min="1"
+                       max="10"
+                       value="1"
+                       required>
+            </div>
+
+            <div class="price-preview">
+                <div class="price-preview-top">
+                    <span>Estimated Booking Total</span>
+                    <span id="estimatedNights">Select your dates</span>
+                </div>
+
+                <strong id="estimatedTotal">₹0</strong>
+
+                <div class="price-note">
+                    Calculated using the hotel's price per night.
+                </div>
+            </div>
+
+            <button type="submit"
+                    id="bookingButton"
+                    class="confirm-button"
+                    disabled>
+                Confirm Your Booking →
+            </button>
+
+        </form>
+
+        <a class="back-link"
+           th:href="@{/customer/hotels/{id}(id=${hotel.id})}">
+            ← Back to Hotel Details
+        </a>
+
+    </section>
+
+    <aside class="summary-card">
+
+        <div class="hotel-label">YOUR SELECTED STAY</div>
+
+        <img th:if="${hotel.imagePath != null and !hotel.imagePath.isEmpty()}"
+             th:src="@{${hotel.imagePath}}"
+             alt="Hotel Image"
+             class="hotel-image">
+
+        <div class="no-image"
+             th:if="${hotel.imagePath == null or hotel.imagePath.isEmpty()}">
+            Hotel Image Not Available
+        </div>
+
+        <h2 class="hotel-name" th:text="${hotel.name}">
+            Hotel Name
+        </h2>
+
+        <p class="hotel-location">
+            <span th:text="${hotel.city}">City</span>
+            <span th:if="${hotel.address != null and !hotel.address.isEmpty()}">
+                · <span th:text="${hotel.address}">Address</span>
+            </span>
+        </p>
+
+        <hr class="summary-divider">
+
+        <div class="summary-row">
+            <span>Room Price</span>
+            <span>Per Night</span>
+        </div>
+
+        <div class="night-price">
+            ₹<span th:text="${hotel.roomPrice}">4000</span>
+            <small>/ night</small>
+        </div>
+
+        <hr class="summary-divider">
+
+        <div class="summary-row">
+            <span>Booking</span>
+            <span>Secure Checkout</span>
+        </div>
+
+        <div class="secure-note">
+            Your booking will be submitted securely. Room availability
+            is checked before you confirm your stay.
+        </div>
+
+    </aside>
+
+</main>
+
+<footer class="footer">
+    <strong>StayScape</strong> · Discover Your Next Stay
+    <br>
+    <span style="display: inline-block; margin-top: 8px;">
+        Find your place. Make your memories.
+    </span>
+</footer>
+
+</body>
+</html>

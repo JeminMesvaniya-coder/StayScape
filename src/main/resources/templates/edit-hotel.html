@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Hotel | StayScape</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --forest-light: #24464A;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #253B3D;
+            --muted: #71817C;
+            --white: #FFFFFF;
+            --border: #E4E7DF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            background: var(--forest);
+            color: var(--white);
+            padding: 20px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .nav-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--sage);
+            font-weight: 700;
+        }
+
+        .page {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 35px 22px 65px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        .breadcrumb a {
+            color: var(--forest);
+            font-weight: 700;
+        }
+
+        .hero {
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: #A96F43;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 6vw, 55px);
+            color: var(--forest);
+            line-height: 1.15;
+            margin-bottom: 13px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 620px;
+            font-size: 15px;
+        }
+
+        .form-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 38px;
+            box-shadow: 0 12px 35px rgba(23, 47, 53, 0.06);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--sage);
+            color: var(--forest);
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            color: var(--forest);
+            margin-bottom: 4px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: var(--forest);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .required {
+            color: #B76E48;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #FCFCFA;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.13);
+            background: var(--white);
+        }
+
+        textarea {
+            min-height: 125px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .field-hint {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 12px 0 30px;
+        }
+
+        .notice {
+            background: #F5F1E8;
+            border-left: 4px solid var(--terracotta);
+            border-radius: 8px;
+            padding: 17px 19px;
+            margin-top: 10px;
+            color: #6D6254;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .notice strong {
+            color: var(--forest);
+        }
+
+        .alert {
+            padding: 14px 17px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #E5F2E8;
+            color: #28633B;
+            border: 1px solid #C6E2CE;
+        }
+
+        .alert-error {
+            background: #FBE9E6;
+            color: #A13E32;
+            border: 1px solid #F0CBC5;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--forest);
+            color: var(--white);
+            border: 1px solid var(--forest);
+        }
+
+        .btn-primary:hover {
+            background: var(--forest-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            background: var(--white);
+            color: var(--forest);
+            border: 1px solid var(--border);
+        }
+
+        .btn-cancel:hover {
+            background: var(--ivory);
+        }
+
+        footer {
+            background: var(--forest);
+            color: var(--sage);
+            text-align: center;
+            padding: 22px;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+        }
+
+        footer strong {
+            color: var(--white);
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 17px 20px;
+            }
+
+            .brand {
+                font-size: 23px;
+            }
+
+            .nav-label {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+            .page {
+                padding: 25px 15px 45px;
+            }
+
+            .form-card {
+                padding: 23px 18px;
+                border-radius: 13px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a th:href="@{/owner/dashboard}" class="brand">
+        StayScape<span>.</span>
+    </a>
+
+    <span class="nav-label">PARTNER WORKSPACE</span>
+</header>
+
+<main class="page">
+
+    <div class="breadcrumb">
+        <a th:href="@{/owner/dashboard}">Dashboard</a>
+        &nbsp; / &nbsp; Edit Hotel
+    </div>
+
+    <section class="hero">
+        <div class="eyebrow">GROW WITH STAYSCAPE</div>
+
+        <h1>Refine Your Stay.</h1>
+
+        <p>
+            Keep your property details up to date and make sure
+            travellers always see the best of your hospitality.
+        </p>
+    </section>
+
+    <section class="form-card">
+
+        <div th:if="${success}" class="alert alert-success"
+             th:text="${success}"></div>
+
+        <div th:if="${error}" class="alert alert-error"
+             th:text="${error}"></div>
+
+        <div class="section-heading">
+            <div class="section-icon">⌂</div>
+
+            <div>
+                <h2>Hotel Information</h2>
+                <p>Update the details of your property.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/owner/hotels/edit/{id}(id=${hotel.id})}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="name">
+                        Hotel Name <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           th:value="${hotel.name}"
+                           placeholder="Enter your hotel name"
+                           maxlength="150"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">
+                        City <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="city"
+                           name="city"
+                           th:value="${hotel.city}"
+                           placeholder="Enter city"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Full Address</label>
+
+                    <input type="text"
+                           id="address"
+                           name="address"
+                           th:value="${hotel.address}"
+                           placeholder="Enter complete address"
+                           maxlength="255">
+                </div>
+
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-heading">
+                <div class="section-icon">₹</div>
+
+                <div>
+                    <h2>Room & Pricing Details</h2>
+                    <p>Manage your nightly rate and room capacity.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="roomPrice">
+                        Price Per Night (₹) <span class="required">*</span>
+                    </label>
+
+                    <input type="number"
+                           id="roomPrice"
+                           name="roomPrice"
+                           th:value="${hotel.roomPrice}"
+                           placeholder="e.g. 5000"
+                           min="0.01"
+                           step="0.01"
+                           required>
+
+                    <p class="field-hint">
+                        Price for one room per night.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalRooms">
+                        Total Rooms <span class="required">*</span>
+                    </label>
+
+                    <input type="number"
+                           id="totalRooms"
+                           name="totalRooms"
+                           th:value="${hotel.totalRooms}"
+                           placeholder="e.g. 10"
+                           min="1"
+                           step="1"
+                           required>
+
+                    <p class="field-hint">
+                        Total rooms available in your property.
+                    </p>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="description">About Your Hotel</label>
+
+                    <textarea id="description"
+                              name="description"
+                              th:text="${hotel.description}"
+                              placeholder="Describe your property, facilities and guest experience..."></textarea>
+
+                    <p class="field-hint">
+                        A thoughtful description helps travellers
+                        understand what makes your property special.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="notice">
+                <strong>✦ A quick note:</strong>
+                Keep your hotel information accurate and up to date.
+                Changes to your property may be subject to admin review.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Update Hotel &nbsp; →
+                </button>
+
+                <a th:href="@{/owner/dashboard}"
+                   class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>STAYSCAPE</strong>
+    &nbsp; · &nbsp; DISCOVER YOUR NEXT STAY
+</footer>
+
+</body>
+</html>

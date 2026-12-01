@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Become a Partner | StayScape</title>
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263B3D;
+        --muted: #788581;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--ivory);
+        color: var(--text);
+    }
+
+    .navbar {
+        background: var(--forest);
+        padding: 20px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        color: white;
+        font-size: 27px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-decoration: none;
+    }
+
+    .logo span {
+        color: var(--terracotta);
+    }
+
+    .back-link {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .hero {
+        background: var(--forest);
+        color: white;
+        padding: 55px 20px 85px;
+        text-align: center;
+    }
+
+    .hero small {
+        color: #D8B18B;
+        letter-spacing: 3px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .hero h1 {
+        font-family: Georgia, serif;
+        font-size: 42px;
+        margin: 18px 0 12px;
+        font-weight: normal;
+    }
+
+    .hero p {
+        color: #D4DFD8;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .form-wrapper {
+        max-width: 850px;
+        margin: -40px auto 60px;
+        padding: 0 20px;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 18px;
+        padding: 38px;
+        box-shadow: 0 15px 45px rgba(23, 47, 53, 0.09);
+    }
+
+    .section-title {
+        font-family: Georgia, serif;
+        font-size: 23px;
+        color: var(--forest);
+        margin-bottom: 8px;
+    }
+
+    .section-description {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        color: var(--forest);
+        margin-bottom: 9px;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #DDE3DE;
+        border-radius: 9px;
+        outline: none;
+        font-size: 14px;
+        font-family: inherit;
+        background: #FCFCFA;
+        color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+        border-color: var(--terracotta);
+        box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.12);
+    }
+
+    textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    input[type="file"] {
+        padding: 12px;
+        cursor: pointer;
+    }
+
+    .upload-note {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .notice {
+        background: var(--sage);
+        padding: 17px;
+        border-radius: 10px;
+        color: var(--forest);
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 10px 0 25px;
+    }
+
+    .submit-button {
+        width: 100%;
+        padding: 16px;
+        background: var(--forest);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .submit-button:hover {
+        background: var(--terracotta);
+        transform: translateY(-2px);
+    }
+
+    .footer {
+        text-align: center;
+        padding: 25px;
+        background: var(--forest);
+        color: #D4DFD8;
+        font-size: 12px;
+    }
+
+    .footer span {
+        color: var(--terracotta);
+    }
+
+    @media (max-width: 600px) {
+        .navbar {
+            padding: 17px 5%;
+        }
+
+        .logo {
+            font-size: 23px;
+        }
+
+        .hero {
+            padding: 45px 18px 75px;
+        }
+
+        .hero h1 {
+            font-size: 31px;
+        }
+
+        .form-wrapper {
+            padding: 0 12px;
+        }
+
+        .form-card {
+            padding: 23px 18px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <a th:href="@{/customer/dashboard}" class="logo">
+    Stay<span>Scape</span>
+  </a>
+
+  <a th:href="@{/customer/dashboard}" class="back-link">
+    ← Back to Dashboard
+  </a>
+</nav>
+
+<section class="hero">
+  <small>GROW WITH STAYSCAPE</small>
+  <h1>Become a StayScape Partner</h1>
+  <p>
+    Share your property with travellers and create memorable stays.
+    <br>
+    Tell us about your hotel to get started.
+  </p>
+</section>
+
+<div class="form-wrapper">
+  <div class="form-card">
+
+    <h2 class="section-title">Your Property Details</h2>
+
+    <div th:if="${success}"
+         style="background:#DCE5D9; color:#172F35; padding:14px; border-radius:8px; margin-bottom:20px;"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}"
+         style="background:#FCE8E6; color:#A12622; padding:14px; border-radius:8px; margin-bottom:20px;"
+         th:text="${error}">
+    </div>
+
+    <p class="section-description">
+      Complete the application below. Our team will review your
+      information before approving your partner request.
+    </p>
+
+    <form th:action="@{/owner/apply}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <div class="form-grid">
+
+        <div class="form-group full-width">
+          <label for="contactNumber">Contact Number *</label>
+          <input type="tel"
+                 id="contactNumber"
+                 name="contactNumber"
+                 placeholder="Enter your contact number"
+                 maxlength="15"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label for="hotelName">Hotel Name *</label>
+          <input type="text"
+                 id="hotelName"
+                 name="hotelName"
+                 placeholder="e.g. The Grand Stay"
+                 maxlength="150"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label for="city">City *</label>
+          <input type="text"
+                 id="city"
+                 name="city"
+                 placeholder="Enter city"
+                 maxlength="100"
+                 required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="address">Full Hotel Address *</label>
+          <textarea id="address"
+                    name="address"
+                    placeholder="Enter complete hotel address"
+                    maxlength="500"
+                    required></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Hotel Description</label>
+          <textarea id="description"
+                    name="description"
+                    placeholder="Describe your hotel, facilities and special features..."
+                    maxlength="1000"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="roomPrice">Room Price Per Night (₹) *</label>
+          <input type="number"
+                 id="roomPrice"
+                 name="roomPrice"
+                 placeholder="e.g. 2500"
+                 min="1"
+                 step="0.01"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label for="totalRooms">Total Rooms *</label>
+          <input type="number"
+                 id="totalRooms"
+                 name="totalRooms"
+                 placeholder="e.g. 20"
+                 min="1"
+                 required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="hotelImage">Hotel Photo *</label>
+          <input type="file"
+                 id="hotelImage"
+                 name="hotelImage"
+                 accept=".jpg,.jpeg,.png,.webp"
+                 required>
+          <p class="upload-note">
+            Accepted formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+          </p>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="ownershipDocument">
+            Ownership / Business Document *
+          </label>
+          <input type="file"
+                 id="ownershipDocument"
+                 name="ownershipDocument"
+                 accept=".pdf,.jpg,.jpeg,.png"
+                 required>
+          <p class="upload-note">
+            Upload a valid ownership or business proof document.
+            Accepted formats: PDF, JPG, JPEG, PNG.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        <strong>Application Review</strong><br>
+        Your application will first be submitted for Super Admin
+        review. Once your partner application is approved, your
+        hotel will separately go through the hotel approval process.
+      </div>
+
+      <button type="submit" class="submit-button">
+        Submit Partner Application →
+      </button>
+
+    </form>
+  </div>
+</div>
+
+<footer class="footer">
+  © 2026 <span>StayScape</span>. Discover Your Next Stay.
+</footer>
+
+</body>
+</html>

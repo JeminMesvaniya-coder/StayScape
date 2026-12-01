@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Confirmed | StayScape</title>
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #263B3D;
+            --muted: #718080;
+            --white: #FFFFFF;
+            --border: #E4E8E2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            background: var(--forest);
+            padding: 19px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #E5EAE5;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--terracotta);
+        }
+
+        .page-header {
+            background: var(--forest);
+            text-align: center;
+            padding: 45px 20px 100px;
+            color: white;
+        }
+
+        .page-header p {
+            color: #C5D1CB;
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin: 0 0 15px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            margin: 0;
+        }
+
+        .confirmation-wrapper {
+            max-width: 790px;
+            margin: -55px auto 65px;
+            padding: 0 18px;
+        }
+
+        .confirmation-card {
+            background: white;
+            border-radius: 20px;
+            padding: 38px;
+            box-shadow: 0 15px 45px rgba(23, 47, 53, 0.09);
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: var(--sage);
+            color: #28734D;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .success-heading {
+            text-align: center;
+            color: var(--forest);
+            font-size: 27px;
+            margin: 0 0 10px;
+        }
+
+        .success-message {
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 auto 28px;
+            max-width: 480px;
+        }
+
+        .booking-id-box {
+            background: var(--ivory);
+            border: 1px dashed #C9B69F;
+            border-radius: 12px;
+            padding: 17px;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .booking-id-label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            margin-bottom: 9px;
+        }
+
+        .booking-id {
+            color: var(--forest);
+            font-size: 25px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .section-title {
+            color: var(--forest);
+            font-size: 18px;
+            margin: 0 0 15px;
+        }
+
+        .details {
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 8px 20px;
+        }
+
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .details-row:last-child {
+            border-bottom: none;
+        }
+
+        .details-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .details-value {
+            color: var(--forest);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .price-value {
+            color: #28734D;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 30px;
+            background: #FFF2D6;
+            color: #94651D;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .pending-note {
+            background: #FFF8E9;
+            border: 1px solid #F0DFB9;
+            color: #805D24;
+            padding: 15px 17px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .pending-note strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .button {
+            flex: 1;
+            min-width: 180px;
+            display: inline-block;
+            padding: 15px 18px;
+            border-radius: 9px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .primary-button {
+            background: var(--forest);
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #25474E;
+        }
+
+        .secondary-button {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        .secondary-button:hover {
+            background: #AD7445;
+        }
+
+        .print-button {
+            display: block;
+            margin: 18px auto 0;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .print-button:hover {
+            color: var(--forest);
+        }
+
+        .footer {
+            background: var(--forest);
+            color: #C5D1CB;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        .footer strong {
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 17px 5%;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .page-header {
+                padding: 38px 18px 85px;
+            }
+
+            .confirmation-card {
+                padding: 27px 18px;
+                border-radius: 15px;
+            }
+
+            .success-heading {
+                font-size: 23px;
+            }
+
+            .details {
+                padding: 5px 13px;
+            }
+
+            .details-row {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 7px;
+            }
+
+            .details-value {
+                text-align: left;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .button {
+                width: 100%;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .navbar,
+            .page-header,
+            .actions,
+            .print-button,
+            .footer {
+                display: none !important;
+            }
+
+            .confirmation-wrapper {
+                margin: 0 auto;
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .confirmation-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                padding: 25px;
+            }
+
+            .pending-note {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a th:href="@{/customer/hotels}" class="brand">
+        Stay<span>Scape</span>
+    </a>
+
+    <div class="nav-links">
+        <a th:href="@{/customer/hotels}">Explore Hotels</a>
+        <a th:href="@{/customer/dashboard}">Dashboard</a>
+        <a th:href="@{/customer/bookings}">My Bookings</a>
+    </div>
+</nav>
+
+<header class="page-header">
+    <p>YOUR JOURNEY STARTS HERE</p>
+    <h1>Booking Confirmation</h1>
+</header>
+
+<main class="confirmation-wrapper">
+
+    <section class="confirmation-card">
+
+        <div class="success-icon">✓</div>
+
+        <h2 class="success-heading">Booking Submitted Successfully!</h2>
+
+        <p class="success-message">
+            Thank you for choosing StayScape.
+            Your booking details are ready. Keep your booking ID
+            for future reference.
+        </p>
+
+        <div class="booking-id-box">
+            <span class="booking-id-label">YOUR BOOKING REFERENCE</span>
+
+            <span class="booking-id"
+                  th:text="'#' + ${booking.id}">
+                #1001
+            </span>
+        </div>
+
+        <h3 class="section-title">Your Stay Details</h3>
+
+        <div class="details">
+
+            <div class="details-row">
+                <span class="details-label">Hotel Name</span>
+                <span class="details-value"
+                      th:text="${booking.hotel.name}">
+                    Hotel Name
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">City</span>
+                <span class="details-value"
+                      th:text="${booking.hotel.city}">
+                    City
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">Check-in Date</span>
+                <span class="details-value"
+                      th:text="${booking.checkInDate}">
+                    Check-in
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">Check-out Date</span>
+                <span class="details-value"
+                      th:text="${booking.checkOutDate}">
+                    Check-out
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">Number of Guests</span>
+                <span class="details-value"
+                      th:text="${booking.numberOfGuests}">
+                    1
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">Total Booking Price</span>
+                <span class="price-value"
+                      th:text="'₹' + ${booking.totalPrice}">
+                    ₹4000
+                </span>
+            </div>
+
+            <div class="details-row">
+                <span class="details-label">Booking Status</span>
+                <span class="status"
+                      th:text="${booking.status}">
+                    PENDING
+                </span>
+            </div>
+
+        </div>
+
+        <div th:if="${booking.status.name() == 'PENDING'}"
+             class="pending-note">
+
+            <strong>Awaiting Hotel Owner Confirmation</strong>
+
+            Your booking request has been submitted successfully.
+            The hotel owner will review and update your booking status.
+            You can track its progress from My Bookings.
+        </div>
+
+        <div class="actions">
+
+            <a th:href="@{/customer/bookings}"
+               class="button primary-button">
+                View My Bookings →
+            </a>
+
+            <a th:href="@{/customer/hotels}"
+               class="button secondary-button">
+                Explore More Hotels
+            </a>
+
+        </div>
+
+        <button type="button"
+                class="print-button"
+                onclick="window.print()">
+            Print Booking Confirmation
+        </button>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <strong>StayScape</strong> · Discover Your Next Stay
+    <br>
+    <span style="display: inline-block; margin-top: 8px;">
+        Find your place. Make your memories.
+    </span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+
+# Maven build output
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Runtime uploads (hotel images, profile images, cover images, private owner documents)
+uploads/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-prod-local.properties
+*.secret
+
+# Java / IDE generated files
+*.class
+*.log
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.sts4-cache/
+.springBeans
+.apt_generated/
+.factorypath
+
+# Other IDEs and build tools
+.vscode/
+.nb-gradle/
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local database dumps / backups
+*.dump
+*.bak

@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | StayScape</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --forest: #172F35;
+            --forest-light: #24464B;
+            --ivory: #F5F1E8;
+            --terracotta: #C68B59;
+            --sage: #DCE5D9;
+            --text: #263B3D;
+            --muted: #778482;
+            --white: #FFFFFF;
+            --border: #E7E8E1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--forest);
+            padding: 17px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--white);
+            text-decoration: none;
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span {
+            color: var(--terracotta);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: #E6EDE8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--terracotta);
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--forest);
+            padding: 48px 7% 75px;
+            color: white;
+        }
+
+        .eyebrow {
+            color: #D5B18D;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 5vw, 45px);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #D4DEDA;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 550px;
+        }
+
+        /* Main Content */
+        .main-container {
+            width: 86%;
+            max-width: 1250px;
+            margin: -35px auto 70px;
+            position: relative;
+        }
+
+        .success-message {
+            background: #E2EEE2;
+            color: #285A3C;
+            border: 1px solid #C5DCC7;
+            padding: 15px 19px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Search Card */
+        .search-container {
+            background: var(--white);
+            padding: 27px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(23, 47, 53, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            color: var(--forest);
+            margin-bottom: 7px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-form input,
+        .search-form select {
+            width: 100%;
+            min-width: 0;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #FCFCFA;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-form input:focus,
+        .search-form select:focus {
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.12);
+        }
+
+        .search-btn,
+        .reset-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .search-btn {
+            background: var(--forest);
+            color: white;
+        }
+
+        .search-btn:hover {
+            background: var(--forest-light);
+            transform: translateY(-2px);
+        }
+
+        .reset-btn {
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .reset-btn:hover {
+            background: #CAD8C9;
+            transform: translateY(-2px);
+        }
+
+        /* Bookings Table */
+        .table-container {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(23, 47, 53, 0.06);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--forest);
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .table-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #F0F3ED;
+            color: var(--forest);
+            padding: 15px 13px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        thead th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        thead th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        tbody td {
+            padding: 17px 13px;
+            border-bottom: 1px solid #EEF0EA;
+            color: #526260;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #FAFBF8;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .booking-id {
+            color: var(--forest);
+            font-weight: 700;
+        }
+
+        .hotel-name {
+            color: var(--forest);
+            font-weight: 700;
+        }
+
+        .price {
+            color: var(--forest);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Status */
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #FFF0D5;
+            color: #94651E;
+        }
+
+        .status-confirmed {
+            background: #DDEDE0;
+            color: #28623C;
+        }
+
+        .status-cancelled {
+            background: #F8E1DE;
+            color: #A33D35;
+        }
+
+        /* Actions */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 9px;
+            min-width: 190px;
+        }
+
+        .view-details-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 13px;
+            background: var(--forest);
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .view-details-btn:hover {
+            background: var(--forest-light);
+        }
+
+        .cancel-form {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            width: 100%;
+        }
+
+        .cancel-form input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .cancel-form input:focus {
+            border-color: #C66B5F;
+        }
+
+        .cancel-btn {
+            padding: 8px 12px;
+            background: #F8E7E4;
+            color: #A33D35;
+            border: none;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cancel-btn:hover {
+            background: #F1D3CF;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 55px 20px !important;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .empty-icon {
+            display: block;
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--forest);
+            color: #D4DEDA;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 12px;
+        }
+
+        .footer strong {
+            color: var(--terracotta);
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1050px) {
+            .search-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-btn,
+            .reset-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 16px 5%;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 24px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+            }
+
+            .page-header {
+                padding: 38px 6% 65px;
+            }
+
+            .main-container {
+                width: 92%;
+                margin-top: -30px;
+            }
+
+            .search-container,
+            .table-container {
+                padding: 20px 16px;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .table-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 13px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-header h1 {
+                font-size: 31px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <a class="brand" th:href="@{/customer/hotels}">
+        Stay<span>Scape.</span>
+    </a>
+
+    <div class="nav-links">
+        <a th:href="@{/customer/hotels}">Explore Hotels</a>
+        <a th:href="@{/customer/dashboard}">Dashboard</a>
+        <a th:href="@{/customer/bookings}" class="active">My Bookings</a>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<header class="page-header">
+    <div class="eyebrow">YOUR JOURNEY WITH STAYSCAPE</div>
+    <h1>Every Stay Has a Story.</h1>
+    <p>
+        Keep track of your reservations, revisit your travel plans
+        and manage all your stays in one place.
+    </p>
+</header>
+
+<main class="main-container">
+
+    <!-- Success Message -->
+    <div th:if="${success}"
+         class="success-message"
+         th:text="${success}">
+    </div>
+
+    <!-- Search and Filter -->
+    <section class="search-container">
+
+        <h2 class="section-heading">Find Your Reservation</h2>
+
+        <p class="section-description">
+            Search your bookings using a booking ID, hotel name or reservation status.
+        </p>
+
+        <form class="search-form"
+              th:action="@{/customer/bookings}"
+              method="get">
+
+            <input type="number"
+                   name="bookingId"
+                   placeholder="Booking ID"
+                   th:value="${bookingId}"
+                   min="1">
+
+            <input type="text"
+                   name="hotelName"
+                   placeholder="Search hotel name"
+                   th:value="${hotelName}">
+
+            <select name="status">
+                <option value="">All Status</option>
+
+                <option value="PENDING"
+                        th:selected="${selectedStatus != null and selectedStatus.name() == 'PENDING'}">
+                    Pending
+                </option>
+
+                <option value="CONFIRMED"
+                        th:selected="${selectedStatus != null and selectedStatus.name() == 'CONFIRMED'}">
+                    Confirmed
+                </option>
+
+                <option value="CANCELLED"
+                        th:selected="${selectedStatus != null and selectedStatus.name() == 'CANCELLED'}">
+                    Cancelled
+                </option>
+            </select>
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <a th:href="@{/customer/bookings}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+    </section>
+
+    <!-- Bookings Table -->
+    <section class="table-container">
+
+        <div class="table-heading">
+            <h2>Your Reservations</h2>
+            <span>All your bookings, organized in one place.</span>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Hotel</th>
+                    <th>City</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Guests</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="booking : ${bookings}">
+
+                    <td class="booking-id"
+                        th:text="'#' + ${booking.id}">
+                    </td>
+
+                    <td class="hotel-name"
+                        th:text="${booking.hotel.name}">
+                    </td>
+
+                    <td th:text="${booking.hotel.city}"></td>
+
+                    <td th:text="${booking.checkInDate}"></td>
+
+                    <td th:text="${booking.checkOutDate}"></td>
+
+                    <td th:text="${booking.numberOfGuests}"></td>
+
+                    <td class="price"
+                        th:text="${booking.totalPrice}">
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${booking.status.name() == 'PENDING'} ? ' status-pending' :
+                                            (${booking.status.name() == 'CONFIRMED'} ? ' status-confirmed' :
+                                            ' status-cancelled')"
+                              th:text="${booking.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a class="view-details-btn"
+                               th:href="@{/customer/bookings/{id}(id=${booking.id})}">
+                                View Details →
+                            </a>
+
+                            <form class="cancel-form"
+                                  th:if="${booking.status.name() == 'PENDING'}"
+                                  th:action="@{/customer/bookings/{id}/cancel(id=${booking.id})}"
+                                  method="post">
+
+                                <input type="text"
+                                       name="cancellationReason"
+                                       placeholder="Cancellation reason"
+                                       maxlength="500"
+                                       required>
+
+                                <button type="submit"
+                                        class="cancel-btn"
+                                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                    Cancel Booking
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="9" class="empty-message">
+                        <span class="empty-icon">✦</span>
+                        <strong>No bookings found</strong>
+                        <p style="margin-top: 8px;">
+                            Your next memorable stay could be just around the corner.
+                        </p>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <strong>StayScape.</strong>
+    <p style="margin-top: 8px;">Find your place. Make your memories.</p>
+</footer>
+
+</body>
+</html>

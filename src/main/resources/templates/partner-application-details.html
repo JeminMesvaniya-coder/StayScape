@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partner Application Details | StayScape Admin</title>
+
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f1e8;
+        color: #172f35;
+    }
+
+    .navbar {
+        background: #172f35;
+        color: white;
+        padding: 20px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .brand {
+        font-size: 23px;
+        font-weight: bold;
+    }
+
+    .brand span {
+        color: #c68b59;
+    }
+
+    .navbar a {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .container {
+        width: 92%;
+        max-width: 1100px;
+        margin: 35px auto;
+    }
+
+    .heading {
+        margin-bottom: 25px;
+    }
+
+    .heading small {
+        color: #c68b59;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .heading h1 {
+        margin: 10px 0;
+        font-size: 29px;
+    }
+
+    .heading p {
+        color: #718080;
+        font-size: 14px;
+    }
+
+    .section-card {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 25px rgba(23, 47, 53, 0.05);
+    }
+
+    .section-title {
+        font-size: 19px;
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #edf0ed;
+    }
+
+    /* Flash Messages */
+    .alert {
+        padding: 15px 18px;
+        border-radius: 9px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.6;
+    }
+
+    .alert-success {
+        background: #edf7f0;
+        border: 1px solid #cce6d4;
+        color: #26734d;
+    }
+
+    .alert-danger {
+        background: #fff1ef;
+        border: 1px solid #f1d0ca;
+        color: #a43c35;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+    }
+
+    .detail-item label {
+        display: block;
+        color: #899493;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .detail-item p {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .status {
+        display: inline-block;
+        background: #fff1d8;
+        color: #a66a19;
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .hotel-image {
+        width: 100%;
+        max-width: 450px;
+        max-height: 280px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #edf0ed;
+    }
+
+    .document-box {
+        background: #f5f7f5;
+        border: 1px solid #e5ebe6;
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .document-box p {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .document-box small {
+        color: #718080;
+        display: block;
+        margin-top: 6px;
+    }
+
+    .document-note {
+        color: #718080;
+        font-size: 13px;
+        margin-top: 12px;
+        line-height: 1.6;
+    }
+
+    .back-btn {
+        display: inline-block;
+        background: #172f35;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+
+    .back-btn:hover {
+        background: #c68b59;
+    }
+
+    .action-description {
+        color: #718080;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .approve-btn {
+        background: #26734d;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .approve-btn:hover {
+        background: #1b583a;
+    }
+
+    .reject-btn {
+        background: #b64242;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .reject-btn:hover {
+        background: #963232;
+    }
+
+    .form-group {
+        margin-top: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 9px;
+        color: #526563;
+    }
+
+    .form-group textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 13px;
+        border: 1px solid #dce4df;
+        border-radius: 8px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        resize: vertical;
+        outline: none;
+    }
+
+    .form-group textarea:focus {
+        border-color: #c68b59;
+    }
+
+    .rejection-box {
+        background: #fff5f3;
+        border: 1px solid #f1d6d1;
+        padding: 17px;
+        border-radius: 10px;
+        margin-top: 18px;
+    }
+
+    .rejection-box p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #923e36;
+    }
+
+    .approved-box {
+        background: #edf7f0;
+        border: 1px solid #d3e9d9;
+        padding: 17px;
+        border-radius: 10px;
+        margin-top: 18px;
+    }
+
+    .approved-box p {
+        color: #26734d;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 650px) {
+        .container {
+            margin: 25px auto;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+        .section-card {
+            padding: 19px;
+        }
+
+        .heading h1 {
+            font-size: 24px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-buttons button {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <div class="brand">Stay<span>Scape.</span> Admin</div>
+
+  <a th:href="@{/admin/partner-applications}">
+    ← Back to Applications
+  </a>
+</nav>
+
+<main class="container">
+
+  <div class="heading">
+    <small>PARTNER MANAGEMENT</small>
+    <h1>Application Details</h1>
+    <p>Review the applicant's information and submitted hotel documents.</p>
+  </div>
+
+  <!-- Success and Error Messages -->
+  <div th:if="${successMessage}"
+       class="alert alert-success"
+       th:text="${successMessage}">
+  </div>
+
+  <div th:if="${errorMessage}"
+       class="alert alert-danger"
+       th:text="${errorMessage}">
+  </div>
+
+  <!-- Application Information -->
+  <section class="section-card">
+
+    <h2 class="section-title">Application Information</h2>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Application ID</label>
+        <p th:text="${partnerApplication.id}">1</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Application Status</label>
+        <p>
+                    <span class="status"
+                          th:text="${partnerApplication.status}">
+                        PENDING
+                    </span>
+        </p>
+      </div>
+
+      <div class="detail-item">
+        <label>Applicant Name</label>
+        <p th:text="${partnerApplication.user.name}">Applicant Name</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p th:text="${partnerApplication.user.email}">email@example.com</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Contact Number</label>
+        <p th:text="${partnerApplication.contactNumber}">9876543210</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Submitted At</label>
+        <p th:text="${partnerApplication.submittedAt != null ? #temporals.format(partnerApplication.submittedAt, 'dd MMM yyyy, hh:mm a') : 'Not available'}">
+          19 Nov 2026
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Hotel Information -->
+  <section class="section-card">
+
+    <h2 class="section-title">Hotel Information</h2>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Hotel Name</label>
+        <p th:text="${partnerApplication.hotelName}">Golden Hotel</p>
+      </div>
+
+      <div class="detail-item">
+        <label>City</label>
+        <p th:text="${partnerApplication.city}">Rajkot</p>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Hotel Address</label>
+        <p th:text="${partnerApplication.address}">Hotel Address</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Room Price</label>
+        <p>
+          ₹<span th:text="${partnerApplication.roomPrice}">3000</span>
+          / night
+        </p>
+      </div>
+
+      <div class="detail-item">
+        <label>Total Rooms</label>
+        <p th:text="${partnerApplication.totalRooms}">20</p>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Hotel Description</label>
+        <p th:text="${partnerApplication.description != null and !#strings.isEmpty(partnerApplication.description) ? partnerApplication.description : 'No description provided.'}">
+          Hotel description
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Hotel Photo -->
+  <section class="section-card">
+
+    <h2 class="section-title">Hotel Photo</h2>
+
+    <img th:if="${partnerApplication.hotelImagePath != null}"
+         th:src="${partnerApplication.hotelImagePath}"
+         alt="Hotel Photo"
+         class="hotel-image">
+
+    <p th:if="${partnerApplication.hotelImagePath == null}">
+      No hotel photo available.
+    </p>
+
+  </section>
+
+  <!-- Ownership Document -->
+  <section class="section-card">
+
+    <h2 class="section-title">Ownership / Business Document</h2>
+
+    <div class="document-box">
+
+      <div>
+        <p>Submitted Ownership Document</p>
+        <small>Private document - Admin access only</small>
+      </div>
+
+      <a th:href="@{/admin/partner-applications/{id}/document(id=${partnerApplication.id})}"
+         class="back-btn">
+        Download Document
+      </a>
+
+    </div>
+
+    <p class="document-note">
+      The ownership document is accessible only to authorized Admin users.
+      It is not exposed through a public URL.
+    </p>
+
+  </section>
+
+  <!-- Application Review Actions -->
+  <section class="section-card">
+
+    <h2 class="section-title">Application Review</h2>
+
+    <div th:if="${partnerApplication.status.name() == 'PENDING'}">
+
+      <p class="action-description">
+        Review the applicant's information and documents carefully.
+        You can approve this partner application or reject it with a reason.
+      </p>
+
+      <!-- Approve Form -->
+      <form th:action="@{/admin/partner-applications/{id}/approve(id=${partnerApplication.id})}"
+            method="post"
+            onsubmit="return confirm('Are you sure you want to approve this partner application?');">
+
+        <button type="submit" class="approve-btn">
+          ✓ Approve Application
+        </button>
+
+      </form>
+
+      <!-- Reject Form -->
+      <form th:action="@{/admin/partner-applications/{id}/reject(id=${partnerApplication.id})}"
+            method="post">
+
+        <div class="form-group">
+          <label for="adminRemark">Rejection Reason</label>
+
+          <textarea id="adminRemark"
+                    name="adminRemark"
+                    placeholder="Explain why this application is being rejected..."
+                    minlength="5"
+                    maxlength="500"
+                    required></textarea>
+        </div>
+
+        <div class="action-buttons">
+          <button type="submit"
+                  class="reject-btn"
+                  onclick="return confirm('Are you sure you want to reject this application?');">
+            ✕ Reject Application
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Approved Notice -->
+    <div th:if="${partnerApplication.status.name() == 'APPROVED'}"
+         class="approved-box">
+
+      <p>
+        ✓ This partner application has been approved.
+        The applicant has been granted Hotel Owner access.
+      </p>
+
+    </div>
+
+    <!-- Rejected Notice -->
+    <div th:if="${partnerApplication.status.name() == 'REJECTED'}"
+         class="rejection-box">
+
+      <p>
+        <strong>Application Rejected</strong>
+      </p>
+
+      <p th:text="${partnerApplication.adminRemark != null ? partnerApplication.adminRemark : 'No rejection reason provided.'}">
+        Rejection reason
+      </p>
+
+    </div>
+
+  </section>
+
+  <a th:href="@{/admin/partner-applications}" class="back-btn">
+    Back to Applications
+  </a>
+
+</main>
+
+</body>
+</html>

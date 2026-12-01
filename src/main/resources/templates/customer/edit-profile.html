@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile | StayScape</title>
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #34464A;
+        --muted: #788581;
+        --white: #FFFFFF;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--ivory);
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    .navbar {
+        background: var(--forest);
+        padding: 18px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .brand {
+        color: var(--white);
+        font-size: 25px;
+        font-weight: bold;
+        text-decoration: none;
+        letter-spacing: -0.7px;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links a {
+        color: #E8EDE9;
+        text-decoration: none;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+        color: var(--terracotta);
+    }
+
+    .page-wrapper {
+        max-width: 850px;
+        margin: 55px auto;
+        padding: 0 20px;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .eyebrow {
+        color: #A96F43;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .page-heading h1 {
+        color: var(--forest);
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    .page-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .form-card {
+        background: var(--white);
+        padding: 35px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(23,47,53,0.06);
+    }
+
+    .form-card h2 {
+        color: var(--forest);
+        font-size: 21px;
+        margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--forest);
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .required {
+        color: #B65D48;
+    }
+
+    input {
+        width: 100%;
+        padding: 14px 15px;
+        border: 1px solid #DDE2D9;
+        border-radius: 10px;
+        background: #FAFAF7;
+        color: var(--forest);
+        font-size: 14px;
+        outline: none;
+        transition: 0.25s;
+    }
+
+    input:focus {
+        border-color: var(--terracotta);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(198,139,89,0.12);
+    }
+
+    .error-box {
+        background: #FFF0ED;
+        border: 1px solid #F1C9C0;
+        color: #A63F32;
+        padding: 15px 18px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .error-box p {
+        margin-bottom: 4px;
+    }
+
+    .error-box p:last-child {
+        margin-bottom: 0;
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    button, .cancel-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 13px 21px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.25s;
+        cursor: pointer;
+    }
+
+    button {
+        background: var(--forest);
+        color: var(--white);
+        border: none;
+    }
+
+    button:hover {
+        background: #29474C;
+        transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+        background: var(--sage);
+        color: var(--forest);
+    }
+
+    .cancel-btn:hover {
+        background: #C8D8C6;
+    }
+
+    .footer {
+        text-align: center;
+        padding: 28px 15px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 35px;
+    }
+
+    .footer strong {
+        color: var(--forest);
+    }
+
+    @media (max-width: 600px) {
+        .navbar {
+            padding: 17px 5%;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .nav-links {
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .page-wrapper {
+            margin: 35px auto;
+            padding: 0 15px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+        }
+
+        .form-card {
+            padding: 25px 19px;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        button, .cancel-btn {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <a th:href="@{/customer/dashboard}" class="brand">
+    Stay<span>Scape</span>
+  </a>
+
+  <div class="nav-links">
+    <a th:href="@{/customer/hotels}">Explore Hotels</a>
+    <a th:href="@{/customer/dashboard}">Dashboard</a>
+    <a th:href="@{/customer/bookings}">My Bookings</a>
+  </div>
+</nav>
+
+<main class="page-wrapper">
+
+  <div class="page-heading">
+    <div class="eyebrow">ACCOUNT SETTINGS</div>
+    <h1>Edit Your Profile</h1>
+    <p>Keep your personal details updated for a smoother StayScape experience.</p>
+  </div>
+
+  <section class="form-card">
+
+    <h2>Personal Information</h2>
+
+    <p class="form-subtitle">
+      Update your name, email address and mobile number below.
+    </p>
+
+    <div th:if="${validationErrors}" class="error-box">
+      <p th:each="error : ${validationErrors}"
+         th:text="${error.defaultMessage}">
+      </p>
+    </div>
+
+    <form th:action="@{/customer/profile/update}"
+          method="post"
+          novalidate>
+
+      <div th:if="${error}"
+           th:text="${error}"
+           class="error-box">
+      </div>
+
+      <div class="form-group">
+        <label for="name">
+          Full Name <span class="required">*</span>
+        </label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               th:value="${user.name}"
+               placeholder="Enter your full name"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">
+          Email Address <span class="required">*</span>
+        </label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               th:value="${user.email}"
+               placeholder="Enter your email address"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label for="mobile">
+          Mobile Number <span class="required">*</span>
+        </label>
+
+        <input type="text"
+               id="mobile"
+               name="mobile"
+               th:value="${user.mobile}"
+               placeholder="Enter your mobile number"
+               minlength="10"
+               maxlength="15"
+               required>
+      </div>
+
+      <div class="actions">
+
+        <button type="submit">
+          Update Profile
+        </button>
+
+        <a th:href="@{/customer/profile}"
+           class="cancel-btn">
+          Cancel
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <strong>StayScape</strong> — Find your place. Make your memories.
+</footer>
+
+</body>
+</html>

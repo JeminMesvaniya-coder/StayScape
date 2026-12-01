@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Hotel | StayScape Partner</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --forest-light: #24464A;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263B3D;
+        --muted: #7A8984;
+        --white: #FFFFFF;
+        --border: #E4E7DF;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ivory);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .navbar {
+        height: 76px;
+        padding: 0 7%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--forest);
+    }
+
+    .brand {
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-size: 27px;
+        font-weight: 700;
+        text-decoration: none;
+        letter-spacing: -0.5px;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .nav-label {
+        color: #D5E0D9;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .page {
+        max-width: 1100px;
+        margin: 45px auto;
+        padding: 0 22px 50px;
+    }
+
+    .breadcrumb {
+        margin-bottom: 25px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .breadcrumb a {
+        color: var(--forest);
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .hero {
+        background: var(--forest);
+        color: white;
+        border-radius: 18px;
+        padding: 38px 42px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::after {
+        content: "✦";
+        position: absolute;
+        right: 55px;
+        top: 8px;
+        font-size: 130px;
+        color: rgba(255,255,255,0.06);
+    }
+
+    .eyebrow {
+        color: #D5B28E;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        margin-bottom: 13px;
+    }
+
+    .hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 36px;
+        margin: 0 0 10px;
+        font-weight: 600;
+    }
+
+    .hero p {
+        color: #D5E0D9;
+        font-size: 14px;
+        line-height: 1.7;
+        max-width: 540px;
+        margin: 0;
+    }
+
+    .form-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 38px;
+        box-shadow: 0 10px 35px rgba(23, 47, 53, 0.05);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 8px;
+    }
+
+    .section-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        background: var(--sage);
+        color: var(--forest);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 23px;
+        color: var(--forest);
+    }
+
+    .section-description {
+        margin: 0 0 27px 56px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .message {
+        padding: 14px 17px;
+        border-radius: 9px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .success-message {
+        background: #E8F3E9;
+        color: #28643A;
+        border: 1px solid #C9E4CE;
+    }
+
+    .error-message {
+        background: #FCECE9;
+        color: #A33C32;
+        border: 1px solid #F2D0CA;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--forest);
+        margin-bottom: 9px;
+    }
+
+    .required {
+        color: #C66E4B;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 14px 15px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: #FCFCFA;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: 0.25s;
+    }
+
+    input:focus, textarea:focus {
+        border-color: var(--terracotta);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.12);
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: #A5AEA8;
+    }
+
+    textarea {
+        min-height: 125px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .field-hint {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .form-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 32px 0;
+    }
+
+    .pricing-note {
+        background: #F3F6F0;
+        border: 1px solid #E1E9DE;
+        border-radius: 11px;
+        padding: 15px 17px;
+        margin-top: 24px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .pricing-note span {
+        font-size: 19px;
+    }
+
+    .pricing-note p {
+        margin: 0;
+        color: #62736A;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 25px;
+        border-top: 1px solid var(--border);
+    }
+
+    .btn {
+        min-height: 47px;
+        padding: 0 23px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .btn-primary {
+        border: 1px solid var(--forest);
+        background: var(--forest);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--forest-light);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(23, 47, 53, 0.15);
+    }
+
+    .btn-secondary {
+        border: 1px solid var(--border);
+        background: white;
+        color: var(--forest);
+    }
+
+    .btn-secondary:hover {
+        background: var(--ivory);
+    }
+
+    .footer {
+        text-align: center;
+        padding: 5px 15px 28px;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 650px) {
+        .navbar {
+            height: 66px;
+            padding: 0 20px;
+        }
+
+        .brand {
+            font-size: 23px;
+        }
+
+        .nav-label {
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .page {
+            margin: 25px auto;
+            padding: 0 14px 35px;
+        }
+
+        .hero {
+            padding: 28px 23px;
+            border-radius: 13px;
+        }
+
+        .hero h1 {
+            font-size: 29px;
+        }
+
+        .hero p {
+            font-size: 12px;
+        }
+
+        .hero::after {
+            right: 12px;
+            font-size: 85px;
+        }
+
+        .form-card {
+            padding: 23px 18px;
+            border-radius: 13px;
+        }
+
+        .section-heading h2 {
+            font-size: 20px;
+        }
+
+        .section-description {
+            margin-left: 0;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .buttons {
+            flex-direction: column-reverse;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <a th:href="@{/owner/dashboard}" class="brand">
+    Stay<span>Scape</span>
+  </a>
+  <span class="nav-label">PARTNER WORKSPACE</span>
+</nav>
+
+<main class="page">
+
+  <div class="breadcrumb">
+    <a th:href="@{/owner/dashboard}">Dashboard</a>
+    &nbsp; / &nbsp; Add New Hotel
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">GROW WITH STAYSCAPE</div>
+    <h1>Bring Your Hotel to Life.</h1>
+    <p>
+      Share your property with travellers looking for their next memorable stay.
+      Start by adding your hotel's basic details below.
+    </p>
+  </section>
+
+  <section class="form-card">
+
+    <div th:if="${success}" class="message success-message"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error-message"
+         th:text="${error}"></div>
+
+    <div class="section-heading">
+      <div class="section-icon">⌂</div>
+      <h2>Hotel Information</h2>
+    </div>
+
+    <p class="section-description">
+      Tell us a little about your property and what makes it special.
+    </p>
+
+    <form th:action="@{/owner/hotels/add}" method="post">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label for="name">Hotel Name <span class="required">*</span></label>
+          <input type="text" id="name" name="name"
+                 placeholder="e.g. The Grand Palace Hotel"
+                 maxlength="150" required>
+        </div>
+
+        <div class="form-group">
+          <label for="city">City <span class="required">*</span></label>
+          <input type="text" id="city" name="city"
+                 placeholder="e.g. Ahmedabad"
+                 maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Full Address</label>
+          <input type="text" id="address" name="address"
+                 placeholder="Street, area, landmark"
+                 maxlength="255">
+        </div>
+
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="section-heading">
+        <div class="section-icon">₹</div>
+        <h2>Room & Pricing Details</h2>
+      </div>
+
+      <p class="section-description">
+        Set your room price and tell travellers how many rooms are available.
+      </p>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="roomPrice">Price Per Night (₹) <span class="required">*</span></label>
+          <input type="number" id="roomPrice" name="roomPrice"
+                 min="0.01" step="0.01"
+                 placeholder="e.g. 2500"
+                 required>
+          <span class="field-hint">Enter the price for one room per night.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="totalRooms">Total Rooms <span class="required">*</span></label>
+          <input type="number" id="totalRooms" name="totalRooms"
+                 min="1" step="1"
+                 placeholder="e.g. 25"
+                 required>
+          <span class="field-hint">Enter the total number of rooms in your hotel.</span>
+        </div>
+
+        <div class="form-group full">
+          <label for="description">About Your Hotel</label>
+          <textarea id="description" name="description"
+                    maxlength="2000"
+                    placeholder="Describe your hotel, facilities, atmosphere and what makes it special for guests..."></textarea>
+          <span class="field-hint">A good description helps travellers understand your property.</span>
+        </div>
+
+      </div>
+
+      <div class="pricing-note">
+        <span>✦</span>
+        <p>
+          <strong>A quick note:</strong> Your hotel may require admin approval
+          before it becomes visible to customers on StayScape.
+        </p>
+      </div>
+
+      <div class="buttons">
+        <a th:href="@{/owner/dashboard}" class="btn btn-secondary">
+          Cancel
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+          Submit Hotel &nbsp; →
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+</main>
+
+<footer class="footer">
+  STAYSCAPE &nbsp; · &nbsp; DISCOVER YOUR NEXT STAY
+</footer>
+
+</body>
+</html>

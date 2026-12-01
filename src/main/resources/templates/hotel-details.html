@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stay Details | StayScape</title>
+
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --forest: #172f35;
+        --forest-light: #29464a;
+        --ivory: #f5f1e8;
+        --terracotta: #c68b59;
+        --sage: #dce5d9;
+        --text: #263b3c;
+        --muted: #788583;
+        --white: #ffffff;
+    }
+
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: var(--ivory);
+        color: var(--text);
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    /* Navigation */
+    .navbar {
+        min-height: 78px;
+        padding: 15px 7%;
+        background: var(--forest);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .brand {
+        color: white;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .brand small {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 3px;
+        font-weight: 400;
+        color: #c8d3cd;
+        margin-top: 2px;
+    }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links a {
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 16px;
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+        background: rgba(255,255,255,0.12);
+    }
+
+    .nav-links .register-link,
+    .nav-links .dashboard-link {
+        background: var(--terracotta);
+    }
+
+    .nav-links .register-link:hover,
+    .nav-links .dashboard-link:hover {
+        background: #ad7144;
+    }
+
+    .nav-links .login-link,
+    .nav-links .bookings-link {
+        border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    /* Page Header */
+    .page-header {
+        background: var(--forest);
+        padding: 38px 7% 65px;
+    }
+
+    .header-inner {
+        max-width: 1150px;
+        margin: auto;
+    }
+
+    .breadcrumb {
+        color: #bdcbc4;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .breadcrumb a {
+        color: #e0b48e;
+    }
+
+    .page-header h1 {
+        color: white;
+        font-family: Georgia, serif;
+        font-size: clamp(30px, 5vw, 45px);
+        font-weight: 500;
+        margin-bottom: 12px;
+        line-height: 1.2;
+    }
+
+    .page-header p {
+        color: #c4d0cb;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* Main Layout */
+    .main-content {
+        max-width: 1150px;
+        margin: -28px auto 0;
+        padding: 0 25px 65px;
+        position: relative;
+    }
+
+    .details-card {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 10px 35px rgba(23,47,53,0.08);
+    }
+
+    /* Hotel Image */
+    .image-wrapper {
+        height: 430px;
+        background: var(--sage);
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .hotel-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .no-image {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--forest);
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .no-image span {
+        font-size: 55px;
+    }
+
+    .image-label {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        background: var(--ivory);
+        color: var(--forest);
+        padding: 9px 15px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    /* Hotel Information */
+    .hotel-overview {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 25px;
+        padding: 30px 5px;
+        border-bottom: 1px solid #edf0ea;
+    }
+
+    .hotel-location {
+        color: #ad7144;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .hotel-name {
+        color: var(--forest);
+        font-family: Georgia, serif;
+        font-size: clamp(27px, 4vw, 38px);
+        font-weight: 500;
+        line-height: 1.25;
+        margin-bottom: 12px;
+    }
+
+    .hotel-address {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .overview-label {
+        background: var(--sage);
+        color: var(--forest);
+        padding: 11px 16px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    /* Description */
+    .description-section {
+        padding: 32px 5px;
+        border-bottom: 1px solid #edf0ea;
+    }
+
+    .section-label {
+        color: #ad7144;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 13px;
+    }
+
+    .description-section h2 {
+        color: var(--forest);
+        font-family: Georgia, serif;
+        font-size: 27px;
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+
+    .description-section p {
+        color: #71807a;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 850px;
+        white-space: pre-line;
+    }
+
+    /* Booking Panel */
+    .booking-panel {
+        margin-top: 30px;
+        background: var(--forest);
+        border-radius: 10px;
+        padding: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+
+    .booking-text {
+        color: white;
+    }
+
+    .booking-text .price-label {
+        color: #c4d0cb;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 9px;
+    }
+
+    .price {
+        color: #e0b48e;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .price small {
+        color: #c4d0cb;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .booking-note {
+        color: #c4d0cb;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .booking-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .back-button {
+        display: inline-block;
+        padding: 13px 20px;
+        border: 1px solid rgba(255,255,255,0.45);
+        border-radius: 5px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .back-button:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    .book-button {
+        display: inline-block;
+        padding: 14px 23px;
+        background: var(--terracotta);
+        color: white;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 800;
+        transition: 0.3s;
+    }
+
+    .book-button:hover {
+        background: #ad7144;
+        transform: translateY(-2px);
+    }
+
+    /* Bottom Message */
+    .bottom-note {
+        text-align: center;
+        padding: 32px 15px 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .bottom-note strong {
+        color: var(--forest);
+    }
+
+    /* Footer */
+    .footer {
+        background: var(--forest);
+        color: #c4d0cb;
+        text-align: center;
+        padding: 25px 15px;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .footer strong {
+        color: white;
+        font-size: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 650px) {
+        .navbar {
+            justify-content: center;
+            flex-direction: column;
+            padding: 18px 15px;
+        }
+
+        .nav-links {
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            padding: 9px 11px;
+            font-size: 11px;
+        }
+
+        .page-header {
+            padding: 35px 20px 55px;
+        }
+
+        .main-content {
+            padding: 0 13px 45px;
+        }
+
+        .details-card {
+            padding: 13px;
+        }
+
+        .image-wrapper {
+            height: 250px;
+        }
+
+        .hotel-overview {
+            flex-direction: column;
+            padding: 23px 5px;
+            gap: 15px;
+        }
+
+        .description-section {
+            padding: 25px 5px;
+        }
+
+        .booking-panel {
+            padding: 23px 18px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .booking-actions {
+            width: 100%;
+        }
+
+        .booking-actions a {
+            flex: 1;
+            text-align: center;
+        }
+
+        .price {
+            font-size: 28px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .booking-actions {
+            flex-direction: column;
+        }
+
+        .booking-actions a {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <a th:href="@{/customer/hotels}" class="brand">
+    Stay<span>Scape</span>
+    <small>DISCOVER YOUR NEXT STAY</small>
+  </a>
+
+  <div class="nav-links">
+
+    <!-- Guest Navigation -->
+    <th:block th:if="${isGuest}">
+      <a th:href="@{/admin/login(redirect='/customer/hotels')}"
+         class="login-link">Login</a>
+
+      <a th:href="@{/create-account}"
+         class="register-link">Create Account</a>
+    </th:block>
+
+    <!-- Customer Navigation -->
+    <th:block th:if="${isLoggedInCustomer}">
+      <a th:href="@{/customer/dashboard}"
+         class="dashboard-link">My Dashboard</a>
+
+      <a th:href="@{/customer/bookings}"
+         class="bookings-link">My Bookings</a>
+    </th:block>
+
+    <!-- Hotel Owner Navigation -->
+    <th:block th:if="${isLoggedInOwner}">
+      <a th:href="@{/owner/dashboard}"
+         class="dashboard-link">Owner Dashboard</a>
+
+      <a th:href="@{/customer/hotels}"
+         class="bookings-link">Explore Hotels</a>
+    </th:block>
+
+    <!-- Super Admin Navigation -->
+    <th:block th:if="${isLoggedInAdmin}">
+      <a th:href="@{/admin/dashboard}"
+         class="dashboard-link">Admin Dashboard</a>
+
+      <a th:href="@{/customer/hotels}"
+         class="bookings-link">Explore Hotels</a>
+    </th:block>
+
+  </div>
+</nav>
+
+<!-- Page Header -->
+<section class="page-header">
+
+  <div class="header-inner">
+
+    <div class="breadcrumb">
+      <a th:href="@{/customer/hotels}">Explore Hotels</a>
+      &nbsp; / &nbsp; Stay Details
+    </div>
+
+    <h1>Discover Your Next Stay.</h1>
+
+    <p>
+      Get to know your destination before you make it
+      part of your journey.
+    </p>
+
+  </div>
+
+</section>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <div class="details-card">
+
+    <!-- Hotel Image -->
+    <div class="image-wrapper">
+
+      <img th:if="${hotel.imagePath != null and !hotel.imagePath.isEmpty()}"
+           th:src="@{${hotel.imagePath}}"
+           alt="Hotel Image"
+           class="hotel-image">
+
+      <div class="no-image"
+           th:if="${hotel.imagePath == null or hotel.imagePath.isEmpty()}">
+
+        <span>⌂</span>
+        Hotel Image Coming Soon
+
+      </div>
+
+      <div class="image-label">
+        STAYSCAPE COLLECTION
+      </div>
+
+    </div>
+
+    <!-- Hotel Overview -->
+    <section class="hotel-overview">
+
+      <div>
+
+        <div class="hotel-location">
+          LOCATION ·
+          <span th:text="${hotel.city}">City</span>
+        </div>
+
+        <h2 class="hotel-name"
+            th:text="${hotel.name}">
+          Hotel Name
+        </h2>
+
+        <p class="hotel-address"
+           th:if="${hotel.address != null and !hotel.address.isEmpty()}"
+           th:text="${hotel.address}">
+        </p>
+
+      </div>
+
+      <div class="overview-label">
+        YOUR NEXT STAY
+      </div>
+
+    </section>
+
+    <!-- About Hotel -->
+    <section class="description-section">
+
+      <div class="section-label">
+        GET TO KNOW YOUR STAY
+      </div>
+
+      <h2>About This Stay</h2>
+
+      <p th:if="${hotel.description != null and !hotel.description.isEmpty()}"
+         th:text="${hotel.description}">
+        Hotel Description
+      </p>
+
+      <p th:if="${hotel.description == null or hotel.description.isEmpty()}">
+        More details about this stay will be available soon.
+        Get ready to discover your next destination with StayScape.
+      </p>
+
+    </section>
+
+    <!-- Booking Panel -->
+    <section class="booking-panel">
+
+      <div class="booking-text">
+
+        <div class="price-label">
+          Your stay starts from
+        </div>
+
+        <div class="price">
+          ₹<span th:text="${hotel.roomPrice}">0</span>
+          <small>/ night</small>
+        </div>
+
+        <p class="booking-note">
+          Plan your next journey with StayScape.
+        </p>
+
+      </div>
+
+      <div class="booking-actions">
+
+        <a th:href="@{/customer/hotels}"
+           class="back-button">
+          ← Explore Hotels
+        </a>
+
+        <!-- Customer Booking Button -->
+        <th:block th:if="${isLoggedInCustomer}">
+          <a th:href="@{/customer/hotels/{id}/book(id=${hotel.id})}"
+             class="book-button">
+            Book Your Stay →
+          </a>
+        </th:block>
+
+        <!-- Guest Login Button -->
+        <th:block th:if="${isGuest}">
+          <a th:href="@{/admin/login(redirect='/customer/hotels')}"
+             class="book-button">
+            Login to Book →
+          </a>
+        </th:block>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="bottom-note">
+    <strong>StayScape</strong> — Discover Your Next Stay.<br>
+    Find your place. Make your memories.
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+
+  <strong>StayScape</strong>
+
+  <p>
+    Discover Your Next Stay · Make Every Journey Meaningful
+  </p>
+
+  <p>© 2026 StayScape. All Rights Reserved.</p>
+
+</footer>
+
+</body>
+</html>

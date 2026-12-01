@@ -1,0 +1,1424 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Details | StayScape Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+        --forest: #172F35;
+        --forest-light: #24464B;
+        --ivory: #F5F1E8;
+        --terracotta: #C68B59;
+        --sage: #DCE5D9;
+        --text: #263B3D;
+        --muted: #7C8985;
+        --white: #FFFFFF;
+        --border: #E8E7DF;
+        --shadow: 0 8px 28px rgba(23, 47, 53, 0.06);
+
+        --sidebar-width: 270px;
+        --sidebar-collapsed-width: 86px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--ivory);
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* Sidebar - Same design as Manage All Bookings */
+
+    .sidebar {
+        width: var(--sidebar-width);
+        background: linear-gradient(180deg, #172F35 0%, #10272D 100%);
+        color: white;
+        position: fixed;
+        inset: 0 auto 0 0;
+        padding: 25px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        overflow-y: auto;
+        transition: width 0.3s ease, transform 0.3s ease;
+        scrollbar-width: thin;
+        scrollbar-color: #476167 transparent;
+    }
+
+    .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 5px;
+    }
+
+    .brand {
+        font-family: 'Playfair Display', serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .brand span {
+        color: var(--terracotta);
+    }
+
+    .sidebar-toggle {
+        width: 31px;
+        height: 31px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.08);
+        color: white;
+        border-radius: 8px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+        flex-shrink: 0;
+    }
+
+    .sidebar-toggle:hover {
+        background: rgba(255,255,255,0.17);
+    }
+
+    .brand-subtitle {
+        color: #AFC2B8;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin: 7px 10px 28px;
+        white-space: nowrap;
+    }
+
+    .sidebar-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.10);
+        margin: 0 5px 12px;
+    }
+
+    .nav-label {
+        color: #8FA9A0;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.7px;
+        margin: 20px 10px 11px;
+        white-space: nowrap;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #D5E0DB;
+        text-decoration: none;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: 0.2s;
+        position: relative;
+        white-space: nowrap;
+    }
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.08);
+        color: white;
+    }
+
+    .nav-link.active {
+        background: rgba(198,139,89,0.17);
+        color: #F0C49D;
+    }
+
+    .nav-link.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 8px;
+        bottom: 8px;
+        width: 3px;
+        background: var(--terracotta);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .nav-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(255,255,255,0.07);
+        font-size: 16px;
+    }
+
+    .nav-link.active .nav-icon {
+        background: rgba(198,139,89,0.19);
+    }
+
+    .nav-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Sidebar Bottom */
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .sidebar-note {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.09);
+        padding: 14px;
+        border-radius: 11px;
+        margin-bottom: 15px;
+    }
+
+    .sidebar-note strong {
+        display: block;
+        color: #F0C49D;
+        font-size: 11px;
+        margin-bottom: 7px;
+    }
+
+    .sidebar-note p {
+        font-size: 10px;
+        line-height: 1.6;
+        color: #B7C8C1;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 10px;
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 11px;
+    }
+
+    .admin-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: var(--terracotta);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Playfair Display', serif;
+        font-size: 17px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .admin-info {
+        min-width: 0;
+    }
+
+    .admin-info strong {
+        display: block;
+        color: white;
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .admin-info span {
+        color: #AFC2B8;
+        font-size: 9px;
+    }
+
+    .logout-form {
+        margin-top: 10px;
+    }
+
+    .logout-button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 11px;
+        background: rgba(198,139,89,0.13);
+        color: #F0C49D;
+        border: 1px solid rgba(198,139,89,0.27);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .logout-button:hover {
+        background: rgba(198,139,89,0.25);
+    }
+
+    .logout-icon {
+        font-size: 16px;
+    }
+
+    /* Collapsed Sidebar */
+
+    body.sidebar-collapsed {
+        --sidebar-width: 86px;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    body.sidebar-collapsed .sidebar-header {
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    body.sidebar-collapsed .brand {
+        font-size: 0;
+    }
+
+    body.sidebar-collapsed .brand::before {
+        content: "S";
+        font-family: 'Playfair Display', serif;
+        font-size: 30px;
+        color: var(--terracotta);
+    }
+
+    body.sidebar-collapsed .brand span,
+    body.sidebar-collapsed .brand-subtitle,
+    body.sidebar-collapsed .sidebar-divider,
+    body.sidebar-collapsed .nav-label,
+    body.sidebar-collapsed .nav-text,
+    body.sidebar-collapsed .admin-info,
+    body.sidebar-collapsed .logout-text,
+    body.sidebar-collapsed .sidebar-note {
+        display: none;
+    }
+
+    body.sidebar-collapsed .nav-link {
+        justify-content: center;
+        padding: 8px;
+    }
+
+    body.sidebar-collapsed .nav-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    body.sidebar-collapsed .sidebar-profile {
+        justify-content: center;
+        padding: 9px 5px;
+    }
+
+    body.sidebar-collapsed .logout-button {
+        padding: 11px 5px;
+    }
+
+    /* Main Content */
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        min-width: 0;
+        padding: 35px 42px 45px;
+        max-width: 1800px;
+        transition: margin-left 0.3s ease;
+    }
+
+    .mobile-menu-button {
+        display: none;
+        width: 40px;
+        height: 40px;
+        background: var(--forest);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 19px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .breadcrumb {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .breadcrumb span {
+        color: var(--forest);
+        font-weight: 700;
+    }
+
+    .admin-label {
+        background: var(--sage);
+        padding: 9px 15px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--forest);
+        white-space: nowrap;
+    }
+
+    /* Hero */
+
+    .hero {
+        background: var(--forest);
+        border-radius: 18px;
+        padding: 34px 38px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 28px;
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+        right: 65px;
+        top: -110px;
+        box-shadow: 0 0 0 28px rgba(255,255,255,.025),
+                    0 0 0 58px rgba(255,255,255,.02);
+        pointer-events: none;
+    }
+
+    .hero-label {
+        color: #D7AD83;
+        font-size: 10px;
+        letter-spacing: 2.5px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 34px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero p {
+        color: #C2D0C9;
+        font-size: 13px;
+        line-height: 1.7;
+        max-width: 520px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .reference {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 8px 13px;
+        border: 1px solid rgba(255,255,255,.2);
+        background: rgba(255,255,255,.08);
+        border-radius: 8px;
+        color: #F0C49D;
+        font-size: 12px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Alerts */
+
+    .alert {
+        padding: 14px 17px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .alert-success {
+        background: #DCEDE2;
+        color: #286345;
+        border: 1px solid #C6E0D0;
+    }
+
+    .alert-error {
+        background: #F8E1DD;
+        color: #A34B40;
+        border: 1px solid #EED0CA;
+    }
+
+    /* Section */
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin: 30px 0 17px;
+    }
+
+    .section-heading h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 23px;
+        color: var(--forest);
+    }
+
+    .section-heading p {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    /* Detail Cards */
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 17px;
+        margin-bottom: 5px;
+        border-bottom: 1px solid #EEF0EA;
+    }
+
+    .card-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 10px;
+        background: var(--sage);
+        color: var(--forest);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .card-heading h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 18px;
+        color: var(--forest);
+    }
+
+    .card-heading p {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 13px 0;
+        border-bottom: 1px solid #F0F1EC;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .detail-value {
+        color: var(--forest);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .price-value {
+        color: #A66B3F;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .pending {
+        background: #FFF0D7;
+        color: #98601D;
+    }
+
+    .confirmed {
+        background: #DCEDE2;
+        color: #286345;
+    }
+
+    .cancelled {
+        background: #F8E1DD;
+        color: #A34B40;
+    }
+
+    /* Cancellation */
+
+    .cancellation-card {
+        background: white;
+        border: 1px solid #EEDBD3;
+        border-radius: 14px;
+        padding: 24px;
+        margin-top: 25px;
+        box-shadow: var(--shadow);
+    }
+
+    .cancellation-card h3 {
+        font-family: 'Playfair Display', serif;
+        color: #A34B40;
+        font-size: 21px;
+        margin-bottom: 8px;
+    }
+
+    .cancellation-card > p {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .reason-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--forest);
+        margin-bottom: 9px;
+    }
+
+    .reason-input {
+        width: 100%;
+        min-height: 110px;
+        resize: vertical;
+        padding: 13px 14px;
+        border: 1px solid #DFE5DE;
+        border-radius: 9px;
+        outline: none;
+        font-family: inherit;
+        font-size: 12px;
+        color: var(--text);
+        background: #FCFCF9;
+        margin-bottom: 15px;
+    }
+
+    .reason-input:focus {
+        border-color: var(--terracotta);
+        box-shadow: 0 0 0 3px rgba(198,139,89,.12);
+    }
+
+    .cancel-button {
+        padding: 12px 20px;
+        background: #A34B40;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .cancel-button:hover {
+        background: #873A32;
+        transform: translateY(-1px);
+    }
+
+    .cancelled-notice {
+        background: #F8E1DD;
+        color: #A34B40;
+        padding: 15px 17px;
+        border-radius: 10px;
+        margin-top: 25px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Status History */
+
+    .history-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .history-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+    }
+
+    .history-table thead {
+        background: var(--forest);
+    }
+
+    .history-table th {
+        padding: 15px;
+        color: #E9F0EA;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .history-table td {
+        padding: 15px;
+        border-bottom: 1px solid #EEF0EA;
+        font-size: 11px;
+        color: #52635E;
+        vertical-align: top;
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 30px !important;
+        color: var(--muted);
+    }
+
+    /* Back Button */
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 25px;
+        padding: 12px 18px;
+        background: var(--forest);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .back-button:hover {
+        background: var(--forest-light);
+        transform: translateY(-2px);
+    }
+
+    .bottom-note {
+        text-align: center;
+        color: #91A09A;
+        font-size: 10px;
+        margin-top: 30px;
+        letter-spacing: .5px;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1100px) {
+        .main-content {
+            padding-left: 28px;
+            padding-right: 28px;
+        }
+    }
+
+    @media (max-width: 850px) {
+        .sidebar {
+            width: 270px;
+            transform: translateX(-100%);
+        }
+
+        body.mobile-sidebar-open .sidebar {
+            transform: translateX(0);
+        }
+
+        body.sidebar-collapsed {
+            --sidebar-width: 270px;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            padding: 25px 16px 18px;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        body.sidebar-collapsed .brand {
+            font-size: 28px;
+        }
+
+        body.sidebar-collapsed .brand::before {
+            content: none;
+        }
+
+        body.sidebar-collapsed .brand span,
+        body.sidebar-collapsed .brand-subtitle,
+        body.sidebar-collapsed .sidebar-divider,
+        body.sidebar-collapsed .nav-label,
+        body.sidebar-collapsed .nav-text,
+        body.sidebar-collapsed .admin-info,
+        body.sidebar-collapsed .logout-text {
+            display: initial;
+        }
+
+        body.sidebar-collapsed .sidebar-note {
+            display: block;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: flex-start;
+            padding: 10px 12px;
+        }
+
+        body.sidebar-collapsed .nav-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        body.sidebar-collapsed .sidebar-profile {
+            justify-content: flex-start;
+            padding: 12px 10px;
+        }
+
+        body.sidebar-collapsed .logout-button {
+            padding: 11px;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 25px 25px 40px;
+        }
+
+        .mobile-menu-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10,25,28,0.48);
+            z-index: 999;
+        }
+
+        body.mobile-sidebar-open .sidebar-overlay {
+            display: block;
+        }
+
+        .topbar {
+            justify-content: flex-start;
+        }
+
+        .topbar .admin-label {
+            margin-left: auto;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .main-content {
+            padding: 18px 13px 30px;
+        }
+
+        .topbar {
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb {
+            font-size: 10px;
+        }
+
+        .admin-label {
+            padding: 8px 10px;
+            font-size: 9px;
+        }
+
+        .hero {
+            padding: 27px 23px;
+        }
+
+        .hero h1 {
+            font-size: 27px;
+        }
+
+        .hero::after {
+            right: -100px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .detail-card {
+            padding: 18px;
+        }
+
+        .section-heading h2 {
+            font-size: 20px;
+        }
+
+        .cancellation-card {
+            padding: 19px;
+        }
+
+        .detail-row {
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .admin-label {
+            font-size: 9px;
+        }
+
+        .hero h1 {
+            font-size: 24px;
+        }
+
+        .detail-label {
+            font-size: 10px;
+        }
+
+        .detail-value {
+            font-size: 11px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Same Admin Sidebar -->
+
+<aside class="sidebar" id="adminSidebar">
+
+  <div class="sidebar-header">
+
+    <a th:href="@{/admin/dashboard}" class="brand">
+      Stay<span>Scape</span>
+    </a>
+
+    <button type="button"
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar">
+      ‹
+    </button>
+
+  </div>
+
+  <div class="brand-subtitle">ADMIN COMMAND CENTER</div>
+
+  <div class="sidebar-divider"></div>
+
+  <nav>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <div class="nav-links">
+
+      <a th:href="@{/admin/dashboard}" class="nav-link">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-text">Dashboard</span>
+      </a>
+
+      <a th:href="@{/admin/users}" class="nav-link">
+        <span class="nav-icon">♙</span>
+        <span class="nav-text">Manage Users</span>
+      </a>
+
+      <a th:href="@{/admin/hotels}" class="nav-link">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-text">Manage Hotels</span>
+      </a>
+
+      <a th:href="@{/admin/reports}" class="nav-link">
+        <span class="nav-icon">▤</span>
+        <span class="nav-text">Booking Reports</span>
+      </a>
+
+      <a th:href="@{/admin/bookings}"
+         class="nav-link active"
+         aria-current="page">
+        <span class="nav-icon">▣</span>
+        <span class="nav-text">Manage Bookings</span>
+      </a>
+
+    </div>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <div class="nav-label">ACCOUNT</div>
+
+    <div class="sidebar-note">
+      <strong>Booking Control</strong>
+      <p>Monitor reservations, review booking details and keep every stay organized.</p>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="admin-avatar">SA</div>
+
+      <div class="admin-info">
+        <strong>Super Admin</strong>
+        <span>System Administrator</span>
+      </div>
+    </div>
+
+    <form th:action="@{/logout}" method="post" class="logout-form">
+      <button type="submit" class="logout-button">
+        <span class="logout-icon">↪</span>
+        <span class="logout-text">Logout</span>
+      </button>
+    </form>
+
+  </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<main class="main-content">
+
+  <div class="topbar">
+
+    <button type="button"
+            class="mobile-menu-button"
+            id="mobileMenuButton"
+            aria-label="Open navigation">
+      ☰
+    </button>
+
+    <div class="breadcrumb">
+      StayScape Admin / Manage All Bookings / <span>Booking Details</span>
+    </div>
+
+    <div class="admin-label">SUPER ADMIN</div>
+
+  </div>
+
+  <!-- Hero -->
+
+  <section class="hero">
+
+    <div class="hero-label">RESERVATION OVERVIEW</div>
+
+    <h1>Booking Details.</h1>
+
+    <p>
+      Review complete reservation information, customer details,
+      hotel information and booking status from one place.
+    </p>
+
+    <div class="reference">
+      BOOKING REFERENCE: <span th:text="|#${booking.id}|"></span>
+    </div>
+
+  </section>
+
+  <!-- Messages -->
+
+  <div th:if="${success}" class="alert alert-success"
+       th:text="${success}">
+  </div>
+
+  <div th:if="${error}" class="alert alert-error"
+       th:text="${error}">
+  </div>
+
+  <!-- Booking Information -->
+
+  <div class="section-heading">
+    <div>
+      <h2>Reservation Information</h2>
+      <p>Complete information about this reservation</p>
+    </div>
+  </div>
+
+  <section class="details-grid">
+
+    <!-- Booking Details -->
+
+    <div class="detail-card">
+
+      <div class="card-heading">
+        <div class="card-icon">▣</div>
+        <div>
+          <h3>Booking Information</h3>
+          <p>Reservation summary</p>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Booking ID</span>
+        <span class="detail-value"
+              th:text="|#${booking.id}|"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Booking Date</span>
+        <span class="detail-value"
+              th:text="${booking.createdAt}"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Booking Status</span>
+        <span class="detail-value">
+                    <span class="status"
+                          th:text="${booking.status}"
+                          th:classappend="${booking.status.name() == 'PENDING' ? ' pending' :
+                                           booking.status.name() == 'CONFIRMED' ? ' confirmed' :
+                                           ' cancelled'}">
+                    </span>
+                </span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Total Amount</span>
+        <span class="detail-value price-value"
+              th:text="|₹${booking.totalPrice}|"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Number of Guests</span>
+        <span class="detail-value"
+              th:text="${booking.numberOfGuests}"></span>
+      </div>
+
+    </div>
+
+    <!-- Customer Details -->
+
+    <div class="detail-card">
+
+      <div class="card-heading">
+        <div class="card-icon">♙</div>
+        <div>
+          <h3>Customer Information</h3>
+          <p>Guest account details</p>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Customer Name</span>
+        <span class="detail-value"
+              th:text="${booking.customer.name}"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Email Address</span>
+        <span class="detail-value"
+              th:text="${booking.customer.email}"></span>
+      </div>
+
+    </div>
+
+    <!-- Hotel Details -->
+
+    <div class="detail-card">
+
+      <div class="card-heading">
+        <div class="card-icon">⌂</div>
+        <div>
+          <h3>Hotel Information</h3>
+          <p>Reserved property details</p>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Hotel Name</span>
+        <span class="detail-value"
+              th:text="${booking.hotel.name}"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Hotel City</span>
+        <span class="detail-value"
+              th:text="${booking.hotel.city}"></span>
+      </div>
+
+    </div>
+
+    <!-- Stay Details -->
+
+    <div class="detail-card">
+
+      <div class="card-heading">
+        <div class="card-icon">▦</div>
+        <div>
+          <h3>Stay Information</h3>
+          <p>Guest stay schedule</p>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Check-in Date</span>
+        <span class="detail-value"
+              th:text="${booking.checkInDate}"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Check-out Date</span>
+        <span class="detail-value"
+              th:text="${booking.checkOutDate}"></span>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Cancellation Reason -->
+
+  <div th:if="${booking.cancellationReason != null
+                 and !#strings.isEmpty(booking.cancellationReason)}"
+       class="cancelled-notice">
+
+    Cancellation Reason:
+    <span th:text="${booking.cancellationReason}"></span>
+
+  </div>
+
+  <!-- Admin Cancellation -->
+
+  <section class="cancellation-card"
+           th:if="${booking.status.name() != 'CANCELLED'}">
+
+    <h3>Cancel This Reservation</h3>
+
+    <p>
+      As a Super Admin, you can cancel this reservation if necessary.
+      Please provide a reason before proceeding.
+    </p>
+
+    <form th:action="@{/admin/bookings/{id}/cancel(id=${booking.id})}"
+          method="post">
+
+      <input type="hidden"
+             th:name="${_csrf.parameterName}"
+             th:value="${_csrf.token}">
+
+      <label for="cancellationReason" class="reason-label">
+        Cancellation Reason
+      </label>
+
+      <textarea id="cancellationReason"
+                name="cancellationReason"
+                class="reason-input"
+                maxlength="500"
+                placeholder="Enter the reason for cancelling this booking..."
+                required></textarea>
+
+      <button type="submit"
+              class="cancel-button"
+              onclick="return confirm('Are you sure you want to cancel this booking?')">
+        Cancel Reservation
+      </button>
+
+    </form>
+
+  </section>
+
+  <!-- Booking Status History -->
+
+  <div class="section-heading">
+
+    <div>
+      <h2>Booking Status History</h2>
+      <p>Track all status changes made to this reservation</p>
+    </div>
+
+  </div>
+
+  <section class="history-card">
+
+    <div class="history-table-wrapper">
+
+      <table class="history-table">
+
+        <thead>
+        <tr>
+          <th>OLD STATUS</th>
+          <th>NEW STATUS</th>
+          <th>CHANGED AT</th>
+          <th>CHANGED BY</th>
+          <th>REASON</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="history : ${statusHistory}">
+
+          <td th:text="${history.oldStatus}"></td>
+
+          <td th:text="${history.newStatus}"></td>
+
+          <td th:text="${#temporals.format(history.changedAt, 'dd-MM-yyyy hh:mm a')}"></td>
+
+          <td th:text="${history.changedBy}"></td>
+
+          <td th:text="${history.reason}"></td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(statusHistory)}">
+
+          <td colspan="5" class="history-empty">
+            No status history available for this booking.
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- Back Button -->
+
+  <a th:href="@{/admin/bookings}" class="back-button">
+    ← Back to All Bookings
+  </a>
+
+  <div class="bottom-note">
+    STAYSCAPE ADMINISTRATION · MANAGE WITH CLARITY
+  </div>
+
+</main>
+
+<script>
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const mobileMenuButton = document.getElementById('mobileMenuButton');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  function closeMobileSidebar() {
+      document.body.classList.remove('mobile-sidebar-open');
+      mobileMenuButton.setAttribute('aria-label', 'Open navigation');
+  }
+
+  sidebarToggle.addEventListener('click', function () {
+
+      if (window.innerWidth > 850) {
+
+          document.body.classList.toggle('sidebar-collapsed');
+
+          const collapsed = document.body.classList.contains('sidebar-collapsed');
+
+          sidebarToggle.textContent = collapsed ? '›' : '‹';
+
+          sidebarToggle.setAttribute(
+              'aria-label',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+          sidebarToggle.setAttribute(
+              'title',
+              collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+          );
+
+      } else {
+          closeMobileSidebar();
+      }
+
+  });
+
+  mobileMenuButton.addEventListener('click', function () {
+      document.body.classList.add('mobile-sidebar-open');
+      mobileMenuButton.setAttribute('aria-label', 'Close navigation');
+  });
+
+  sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+  document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+          closeMobileSidebar();
+      }
+  });
+
+  document.querySelectorAll('.sidebar .nav-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+          if (window.innerWidth <= 850) {
+              closeMobileSidebar();
+          }
+      });
+  });
+
+  window.addEventListener('resize', function () {
+      if (window.innerWidth > 850) {
+          closeMobileSidebar();
+      }
+  });
+</script>
+
+</body>
+</html>
